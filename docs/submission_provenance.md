@@ -27,16 +27,32 @@ python3 scripts/check_claim_matrix.py
 
 ## Palomar submission
 
-- Submission ID: `fchw8zufi6i8`
-- Repository / commit: `jmullings/GNS_Positive_Generator` @
-  `d7c1e03b13cdb7640386078cd27038ae3fb795b7`
-- Requested paths: `project_path = 03_lean4`,
-  `comparator_config_path = comparator.json`,
-  `formalization_metadata_path = 04_palomar/formalization.yaml`
-- Status at time of record: `verifying`; Palomar verification run
-  `51642926144` (`queued`). Not ratified and not peer reviewed.
-- The verification tag `palomar-verify-…` and proof gist were deleted after
-  intake (`proof_consumed: true`); no submission tokens are recorded here.
+- Attempt 1 — Settlement: `changes-required` (not ratified, not peer reviewed).
+  - Submission ID: `fchw8zufi6i8`
+  - Repository / commit: `jmullings/GNS_Positive_Generator` @
+    `d7c1e03b13cdb7640386078cd27038ae3fb795b7`
+  - Requested paths: `project_path = 03_lean4`,
+    `comparator_config_path = comparator.json`,
+    `formalization_metadata_path = 04_palomar/formalization.yaml`
+  - Verification run `51642926144` aborted at the preflight stage (lean
+    execution skipped). Diagnostic `submission.invalid`, stage
+    `comparator-config`: "Comparator configuration path is not a regular
+    file: comparator.json".
+  - Cause: Palomar resolves `comparator_config_path` against the repository
+    checkout root, not against `project_path`. The file is committed at
+    `03_lean4/comparator.json`, so the option must be that
+    repository-relative path.
+- Attempt 2 — Correction (in progress):
+  - Repository / commit: `jmullings/GNS_Positive_Generator` @ the commit
+    that adds this record
+  - Requested paths: `project_path = 03_lean4`,
+    `comparator_config_path = 03_lean4/comparator.json`,
+    `formalization_metadata_path = 04_palomar/formalization.yaml`
+  - All proof sources, the Comparator configuration, and the metadata are
+    unchanged; only the option path is corrected.
+- In every attempt the verification tag `palomar-verify-…` and proof gist
+  were deleted after intake (`proof_consumed: true`); no submission tokens
+  are recorded here.
 - Status is polled with the bearer token held out-of-tree, never committed.
 
 ## `source_commit`
