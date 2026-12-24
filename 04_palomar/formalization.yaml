@@ -4,7 +4,7 @@ section: "3.5"
 challenge: Challenge.lean
 solution: Solution.lean
 comparator: comparator.json
-status: THEOREM_PROVED_FOR_3_5_ABC
+status: THEOREM_PROVED
 theorem_proved_claimed: true
 theorem_names:
   - GNS.gns_cauchy_schwarz
@@ -15,16 +15,39 @@ theorem_names:
   - GNS.rieszContraction_isSelfAdjoint
   - GNS.rieszContraction_norm_le_one
   - GNS.rieszContraction_bounds
+  - GNS.inf_dim_log_generator
+  - GNS.FiniteDim.logGenerator_isHermitian
+  - GNS.FiniteDim.logGenerator_eigenvalues_nonneg
+  - GNS.FiniteDim.expSemigroup_eq_spectralPow
+  - GNS.FiniteDim.expSemigroup_zero
+  - GNS.FiniteDim.expSemigroup_add
+  - GNS.FiniteDim.expSemigroup_isHermitian
+  - GNS.FiniteDim.expSemigroup_contraction_eigenvalues
+  - GNS.FiniteDim.expSemigroup_strongly_continuous_zero
 permitted_axioms:
   - propext
   - Quot.sound
   - Classical.choice
+toolchain: leanprover/lean4:v4.38.0-rc2
+mathlib_commit: 7676f2d695a1d678c07961ef96dcc9ed426f69b4
+clay_mass_gap_claimed: false
 notes: >-
-  The 8 theorem statements of 3.5-A/B/C are kernel-verified: `lake build` in
-  `../03_lean4` completed successfully (5589 jobs, targets GNSGenerator + Audit)
-  and `Audit.lean` reports only `propext`, `Classical.choice`, `Quot.sound`
-  plus two Mathlib-internal constants, with no `sorryAx` and no custom axiom.
-  Gate 3.5-D1 (FiniteDim) is FINITE_DIMENSIONAL_PROVEN and is not part of the
-  Palomar theorem list. Gate 3.5-D2 is NOT_ESTABLISHED (Prop specification).
-  Rows 7-9 of SPEC.md section 9 (Yang-Mills identification, mass gap) are out
-  of scope and NOT_ESTABLISHED.
+  The 17 theorem statements of 3.5-A/B/C/D1/D2 are kernel-verified: `lake build`
+  in `../03_lean4` completed successfully (6451 jobs, targets GNSGenerator +
+  Audit) and `Audit.lean` reports 93 `#print axioms` queries whose only axioms
+  are `propext`, `Classical.choice`, `Quot.sound` plus two Lean 4.38
+  `module`-private Mathlib `Prop` proof references (`dist_nonneg'✝`,
+  `ContinuousLinearMap.uniformity_eq_seminorm✝`), with no `sorryAx` and no
+  custom axiom. The 8 theorems of Gate 3.5-D1 (FiniteDim) are now included in
+  the Palomar theorem list and carry status FINITE_DIMENSIONAL_PROVEN. Gate
+  3.5-D2 is THEOREM_PROVED (`GNS.inf_dim_log_generator_draft`, module
+  `GNSGenerator.InfDimLogGeneratorDraft`, specification
+  `GNS.InfDimLogGeneratorStatement` in `GNSGenerator.InfiniteDimensionalGenerator`),
+  and 3.5-A/B/C/D2 are THEOREM_PROVED. Gate 3.5-F (Yang-Mills reflection
+  positivity / identification) and gate 3.5-G (4D Osterwalder-Schrader
+  continuum reconstruction and mass gap) remain NOT_ESTABLISHED, and
+  `clay_mass_gap_claimed` is false. The final three rows of the SPEC.md section
+  9 claim matrix (Yang-Mills reflection positivity, identification with
+  Yang-Mills translations, continuum mass gap) are out of scope. Status
+  vocabulary: `THEOREM_PROVED` and `FINITE_DIMENSIONAL_PROVEN` per SPEC.md
+  section 2.1.

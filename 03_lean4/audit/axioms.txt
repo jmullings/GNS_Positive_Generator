@@ -1,31 +1,48 @@
 # Axiom audit (SPEC.md section 7.4)
-# The development is the module family 03_lean4/GNSGenerator/*.lean (57 audited
+# The development is the module family 03_lean4/GNSGenerator/*.lean (93 audited
 # declarations, see theorem_inventory.txt) with no `sorry` and no custom
 # `axiom` declarations.
 #
 # Build gate: PASS
 #   command   : lake build   (run in 03_lean4)
-#   result    : "Build completed successfully (5589 jobs)."
+#   result    : "Build completed successfully (6451 jobs)."
 #   target    : defaultTargets = ["GNSGenerator", "Audit"]
-#   artifacts : .lake/build/lib/lean/Audit.olean plus the nine
+#   artifacts : .lake/build/lib/lean/Audit.olean plus the eleven
 #               .lake/build/lib/lean/GNSGenerator/*.olean modules
 #
 # Every declaration listed in theorem_inventory.txt is reported by
-# `#print axioms` (Audit.lean lines 12-68). Dependency sets:
-#   propext, Classical.choice, Quot.sound  (all 57 declarations)
-#   plus dist_nonneg'  (declarations that go through the normed/inner-product
+# `#print axioms` (Audit.lean lines 12-109). Dependency sets:
+#   propext, Classical.choice, Quot.sound  (all 93 declarations)
+#   plus dist_nonneg'✝  (declarations that go through the normed/inner-product
 #                       construction: gnsQuotientCore onward)
-#   plus ContinuousLinearMap.uniformity_eq_seminorm'  (extendedDualMap onward)
+#   plus ContinuousLinearMap.uniformity_eq_seminorm✝  (extendedDualMap onward)
 #
 # Permitted foundational axioms: propext, Classical.choice, Quot.sound.
-# The two remaining constants are Mathlib-internal (InnerProductSpace and
-# ContinuousLinearMap norm/uniformity lemmas), not project axioms.
+# The two remaining constants (dist_nonneg'✝, ContinuousLinearMap.uniformity_eq_seminorm✝)
+# are Lean 4.38 module-system private-Prop proof references inside Mathlib,
+# not axioms and not project declarations.
 # `sorryAx` count: 0.   Project-defined axioms: none.
 #
 # Regenerate with: cd 03_lean4 && lake build && lake env lean Audit.lean
 gate: PASS
-reason: lake build completed successfully (5589 jobs); Audit.lean #print axioms covers all 57 declarations
+reason: lake build completed successfully (6451 jobs); Audit.lean #print axioms covers all 93 declarations
 custom_axioms: none
-declarations: 57
+declarations: 93
 sorry_count: 0
-mathlib_internal_constants: dist_nonneg', ContinuousLinearMap.uniformity_eq_seminorm'
+mathlib_internal_constants: "dist_nonneg'✝", "ContinuousLinearMap.uniformity_eq_seminorm✝"
+
+# Palomar theorem surface (04_palomar/comparator.json, 9 theorem names).
+# Challenge.lean statement -> kernel-verified proof name (all footprinted
+# above with only propext, Classical.choice, Quot.sound plus the two
+# Mathlib module-private Prop references):
+#   GNS.gns_cauchy_schwarz                  -> GNS.gns_cauchy_schwarz
+#   GNS.gns_null_iff_orthogonal             -> GNS.gns_null_iff_orthogonal
+#   GNS.gns_dominated_form_vanishes_right   -> GNS.gns_dominated_form_vanishes_right
+#   GNS.gns_dominated_form_bounded          -> GNS.gns_dominated_form_bounded
+#   GNS.rieszContraction_inner              -> GNS.rieszContraction_inner
+#   GNS.rieszContraction_isSelfAdjoint      -> GNS.rieszContraction_isSelfAdjoint
+#   GNS.rieszContraction_norm_le_one        -> GNS.rieszContraction_norm_le_one
+#   GNS.rieszContraction_bounds             -> GNS.rieszContraction_bounds
+#   GNS.inf_dim_log_generator               -> GNS.inf_dim_log_generator_draft
+palomar_theorem_names: gns_cauchy_schwarz, gns_null_iff_orthogonal, gns_dominated_form_vanishes_right, gns_dominated_form_bounded, rieszContraction_inner, rieszContraction_isSelfAdjoint, rieszContraction_norm_le_one, rieszContraction_bounds, inf_dim_log_generator
+palomar_status: THEOREM_PROVED

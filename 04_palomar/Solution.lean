@@ -6,7 +6,7 @@ import GNSGenerator
 # Palomar solution
 
 Each named theorem of `Challenge.lean` is restated here with its proof term
-taken from `GNSGenerator` (proved without `sorry` in `../03_lean4/GNSGenerator/`).
+taken from `GNSGenerator` (proved without placeholders in `../03_lean4/GNSGenerator/`).
 -/
 
 namespace GNS
@@ -52,5 +52,60 @@ theorem rieszContraction_bounds_sol (q b : PSDHermitianForm V)
     0 ≤ (inner ℂ x (rieszContraction q b hdom x)).re ∧
     (inner ℂ x (rieszContraction q b hdom x)).re ≤ ‖x‖ ^ 2 :=
   rieszContraction_bounds q b hdom x
+
+/-- Gate 3.5-D2 solution, delegating to `GNS.inf_dim_log_generator_draft`. -/
+theorem inf_dim_log_generator_sol : InfDimLogGeneratorStatement :=
+  inf_dim_log_generator_draft
+
+/- Gate 3.5-D1 solutions, delegating to `GNS.FiniteDim.*`. -/
+namespace FiniteDim
+
+open scoped ComplexOrder Matrix Topology
+open Filter
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+theorem logGenerator_isHermitian_sol (A : Matrix n n ℂ) (hA : A.IsHermitian) :
+    (logGenerator A hA).IsHermitian :=
+  FiniteDim.logGenerator_isHermitian A hA
+
+theorem logGenerator_eigenvalues_nonneg_sol
+    (A : Matrix n n ℂ) (hA : A.IsHermitian)
+    (hpos : ∀ i, 0 < hA.eigenvalues i) (hle1 : ∀ i, hA.eigenvalues i ≤ 1) :
+    ∀ i, 0 ≤ -Real.log (hA.eigenvalues i) :=
+  FiniteDim.logGenerator_eigenvalues_nonneg A hA hpos hle1
+
+theorem expSemigroup_eq_spectralPow_sol
+    (A : Matrix n n ℂ) (hA : A.IsHermitian)
+    (hpos : ∀ i, 0 < hA.eigenvalues i) (t : ℝ) :
+    expSemigroup A hA t = spectralPow A hA t :=
+  FiniteDim.expSemigroup_eq_spectralPow A hA hpos t
+
+theorem expSemigroup_zero_sol (A : Matrix n n ℂ) (hA : A.IsHermitian) :
+    expSemigroup A hA 0 = 1 :=
+  FiniteDim.expSemigroup_zero A hA
+
+theorem expSemigroup_add_sol (A : Matrix n n ℂ) (hA : A.IsHermitian) (s t : ℝ) :
+    expSemigroup A hA (s + t) = expSemigroup A hA s * expSemigroup A hA t :=
+  FiniteDim.expSemigroup_add A hA s t
+
+theorem expSemigroup_isHermitian_sol (A : Matrix n n ℂ) (hA : A.IsHermitian) (t : ℝ) :
+    (expSemigroup A hA t).IsHermitian :=
+  FiniteDim.expSemigroup_isHermitian A hA t
+
+theorem expSemigroup_contraction_eigenvalues_sol
+    (A : Matrix n n ℂ) (hA : A.IsHermitian)
+    (hpos : ∀ i, 0 < hA.eigenvalues i) (hle1 : ∀ i, hA.eigenvalues i ≤ 1)
+    {t : ℝ} (ht : 0 ≤ t) (i : n) :
+    0 < Real.exp (-t * (-Real.log (hA.eigenvalues i))) ∧
+    Real.exp (-t * (-Real.log (hA.eigenvalues i))) ≤ 1 :=
+  FiniteDim.expSemigroup_contraction_eigenvalues A hA hpos hle1 ht i
+
+theorem expSemigroup_strongly_continuous_zero_sol
+    (A : Matrix n n ℂ) (hA : A.IsHermitian) (x : n → ℂ) :
+    Tendsto (fun t : ℝ => ‖expSemigroup A hA t *ᵥ x - x‖) (𝓝[≥] 0) (𝓝 0) :=
+  FiniteDim.expSemigroup_strongly_continuous_zero A hA x
+
+end FiniteDim
 
 end GNS

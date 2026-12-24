@@ -73,6 +73,7 @@ STATE = {
     "SCRO_CERTIFIED": ("CERTIFIED", "#1b9e77", 3),
     "FINITE_DIAGNOSTIC": ("DIAGNOSTIC", "#a6d854", 1),
     "NOT_ESTABLISHED": ("NOT\nESTABLISHED", "#7570b3", 0),
+    "N/A": ("N/A", "#999999", 4),
     "NOT_RUN": ("NOT RUN", "#bbbbbb", 0),
     "FAILED": ("FAILED", "#d95f02", 0),
 }
@@ -82,7 +83,13 @@ def cell_status(key: str, layer_idx: int, report: dict, audit: dict) -> tuple[st
     ls = report.get("layer_status", {})
     base = ls.get(key, "NOT_RUN")
     if layer_idx == 0:
+        if key.startswith("3.5-E"):
+            s = "FINITE_DIAGNOSTIC" if base in ("FINITE_DIAGNOSTIC", "SCRO_CERTIFIED") else base
+            return s, ""
         s = "FINITE_DIAGNOSTIC" if base in ("FINITE_DIAGNOSTIC", "SCRO_CERTIFIED") else base
+        if key.startswith("3.5-D_log_generator_infinite") and base == "THEOREM_PROVED":
+            # Part I only provides the finite diagnostics (and the completion counterexample)
+            s = "FINITE_DIAGNOSTIC"
         return s, ""
     if layer_idx == 1:
         if key.startswith("3.5-E"):
@@ -92,15 +99,32 @@ def cell_status(key: str, layer_idx: int, report: dict, audit: dict) -> tuple[st
         ok = audit.get("status") == "SCRO_CERTIFIED"
         return ("SCRO_CERTIFIED" if ok else base), "finite cert"
     if layer_idx == 2:
+        if key.startswith("3.5-E"):
+            return "N/A", "audit layer"
         if key[:5] in ("3.5-A", "3.5-B", "3.5-C"):
             return "THEOREM_PROVED", "no sorry"
         if key.startswith("3.5-D_log_generator_finite"):
             return "FINITE_DIMENSIONAL_PROVEN", "no sorry"
         if key.startswith("3.5-D_log_generator_infinite"):
+            if base in ("THEOREM_PROVED", "FINITE_DIMENSIONAL_PROVEN", "PROVEN"):
+                return "THEOREM_PROVED", "no sorry"
             return "NOT_ESTABLISHED", "Prop spec"
         return "NOT_ESTABLISHED", ""
+    if key.startswith("3.5-E"):
+        return "N/A", "excluded"
     if key[:5] in ("3.5-A", "3.5-B", "3.5-C"):
-        return "THEOREM_PROVED", "registered"
+        return "THEOREM_PROVED", "packaged"
+    if key.startswith("3.5-D_log_generator_finite"):
+        ls_lean = ls.get("lean_formalization_3_5_D1_finite_dim", "NOT_RUN")
+        pal = report.get("palomar_status", "NOT_RUN")
+        if ls_lean in ("FINITE_DIMENSIONAL_PROVEN", "THEOREM_PROVED", "PROVEN") and pal in ("THEOREM_PROVED", "PROVEN"):
+            return "FINITE_DIMENSIONAL_PROVEN", "packaged"
+        return "NOT_ESTABLISHED", ""
+    if key.startswith("3.5-D_log_generator_infinite"):
+        ls_lean = ls.get("lean_formalization_3_5_D2_infinite_dim", "NOT_RUN")
+        pal = report.get("palomar_status", "NOT_RUN")
+        if ls_lean in ("THEOREM_PROVED", "PROVEN") and pal in ("THEOREM_PROVED", "PROVEN"):
+            return "THEOREM_PROVED", "packaged"
     return "NOT_ESTABLISHED", ""
 
 
@@ -116,8 +140,8 @@ def panel_status_matrix(ax, report, audit):
             grid[i, j] = val
             texts[i][j] = short
             quals[i][j] = qual
-    cmap = ListedColormap(["#7570b3", "#a6d854", "#66a61e", "#1b9e77"])
-    ax.imshow(grid, cmap=cmap, vmin=0, vmax=3, aspect="auto")
+    cmap = ListedColormap(["#7570b3", "#a6d854", "#66a61e", "#1b9e77", "#999999"])
+    ax.imshow(grid, cmap=cmap, vmin=0, vmax=4, aspect="auto")
     for i in range(nr):
         for j in range(nc):
             ax.text(j, i, texts[i][j], ha="center", va="center", fontsize=9,
@@ -139,10 +163,11 @@ def panel_status_matrix(ax, report, audit):
         Patch(color="#1b9e77", label="PROVEN / CERTIFIED"),
         Patch(color="#66a61e", label="finite-dim PROVEN (3.5-D1)"),
         Patch(color="#a6d854", label="finite diagnostic only"),
+        Patch(color="#999999", label="N/A (outside proof layer)"),
         Patch(color="#7570b3", label="NOT ESTABLISHED (no proof claimed)"),
     ]
     ax.legend(handles=legend, loc="upper center", bbox_to_anchor=(0.5, -0.08),
-              ncol=4, fontsize=7.0, frameon=False)
+              ncol=5, fontsize=6.8, frameon=False)
 
 
 # ------------------------------------------------------------------ panel 2
@@ -418,7 +443,7 @@ def main() -> int:
 
     plt.rcParams.update({"font.size": 9, "axes.titlesize": 11,
                          "figure.facecolor": "white"})
-    fig, axes = plt.subplots(2, 2, figsize=(19, 15), gridspec_kw={"hspace": 0.45, "wspace": 0.28})
+    fig, axes = plt.subplots(2, 2, figsize=(19, 15), gridspec_kw={"hspace": 0.45, "wspace": 0.36})
     panel_status_matrix(axes[0][0], report, audit)
     panel_margins(axes[0][1], diag, audit)
     panel_mechanics(axes[1][0], diag)
@@ -431,7 +456,7 @@ def main() -> int:
              f"scro_status={report.get('scro_status')}   "
              f"lean_status={report.get('lean_status')}   "
              f"palomar_status={report.get('palomar_status')}   "
-             f"yam_bridge_status={report.get('ym_bridge_status')}   "
+             f"ym_bridge_status={report.get('ym_bridge_status')}   "
              f"clay_mass_gap_claimed={report.get('clay_mass_gap_claimed')}",
              ha="center", fontsize=9.5, color="#444444")
     fig.subplots_adjust(top=0.93, bottom=0.07)

@@ -75,7 +75,7 @@ def op_hermitian_residual(payload: Mapping[str, Any] | None = None, **kwargs: An
 
 
 def op_spectrum_bounds(payload: Mapping[str, Any] | None = None, **kwargs: Any) -> JsonObject:
-    """Spectral window of the Hermitian map ``A`` (raw, unsymmetrized)."""
+    """Spectral window of ``A`` after symmetrizing ``0.5 * (A + Aᴴ)``."""
     body: dict[str, Any] = dict(payload or {})
     body.update(kwargs)
     a = _payload_array(body, "A", "A")

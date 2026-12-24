@@ -7,10 +7,10 @@
 - Part II (`02_scro/validators/validate_scro.py`) re-audits the SCRO gate block
   against the five-key gate schema.
 - Part III (`03_lean4/`) is the Mathlib formalization: umbrella module
-  `GNSGenerator.lean` re-exporting the nine modules in `GNSGenerator/`.
-  3.5-A/B/C and 3.5-D1 (finite-dimensional) are kernel-verified
-  (`lake build` → 5589 jobs; `Audit.lean` → 57 `#print axioms` lines);
-  3.5-D2 remains a `Prop` specification (`NOT_ESTABLISHED`).
+  `GNSGenerator.lean` re-exporting the eleven modules in `GNSGenerator/`.
+  3.5-A/B/C and 3.5-D1 (finite-dimensional) are kernel-verified, and 3.5-D2
+  (infinite-dimensional) is `THEOREM_PROVED` by `GNS.inf_dim_log_generator_draft`
+  (`lake build` → 6451 jobs; `Audit.lean` → 93 `#print axioms` lines).
   `audit/axioms.txt` records `gate: PASS` with no `sorryAx` and no custom
   `axiom`.
 - Part IV (`04_palomar/`) is an independent submission package pointing at

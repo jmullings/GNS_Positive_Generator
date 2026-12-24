@@ -17,18 +17,22 @@ on `V`, and `N_q = {v in V : q(v,v) = 0}`. Then:
 
 ## Lean formalization status
 
-`03_lean4/GNSGenerator.lean` (umbrella over the nine `GNSGenerator/*.lean`
+`03_lean4/GNSGenerator.lean` (umbrella over the eleven `GNSGenerator/*.lean`
 modules) contains the Mathlib formalization: 3.5-A/B/C are proved as Lean
 theorems, 3.5-D1 (finite-dimensional logarithmic generator) is
-`FINITE_DIMENSIONAL_PROVEN`, and 3.5-D2 (infinite-dimensional) is an exact
-`Prop` specification (`NOT_ESTABLISHED`). Kernel check: `lake build` in
-`03_lean4` completed successfully (5589 jobs) and `Audit.lean` reports the
-57 declarations' axioms with no `sorryAx` and no custom `axiom`.
+`FINITE_DIMENSIONAL_PROVEN`, and 3.5-D2 (infinite-dimensional) is
+`THEOREM_PROVED` by `GNS.inf_dim_log_generator_draft`
+(`InfDimLogGeneratorDraft.lean`) with scalar/spectral inputs from
+`LogGeneratorEstimates.lean`. Kernel check: `lake build` in `03_lean4`
+completed successfully (6451 jobs) and `Audit.lean` reports the 93
+declarations' axioms with no `sorryAx` and no custom `axiom`; the assembled
+theorem depends only on `propext`, `Classical.choice`, `Quot.sound` and two
+Mathlib-internal constants.
 
 ## Scope
 
-Items 1–6 are the proof-compatible finite-dimensional core. The repository
-does **not** establish:
+Items 1–6 are established in infinite dimension (3.5-A/B/C and 3.5-D2).
+The repository does **not** establish:
 
 7. Yang–Mills reflection positivity,
 8. identification of the constructed semigroup with Yang–Mills Euclidean

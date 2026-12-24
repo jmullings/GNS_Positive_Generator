@@ -8,7 +8,7 @@
   "computational_status": "FINITE_DIAGNOSTIC",
   "scro_status": "SCRO_CERTIFIED",
   "lean_status": "PROVEN",
-  "palomar_status": "THEOREM_PROVED_FOR_3_5_ABC",
+  "palomar_status": "THEOREM_PROVED",
   "ym_bridge_status": "NOT_ESTABLISHED",
   "clay_mass_gap_claimed": false,
   "source_commit": "5ee3fc453f5746aa5444966cd02777ffd732aabd",
@@ -39,14 +39,14 @@
     "3.5-B_dominated_form_descent": "FINITE_DIAGNOSTIC",
     "3.5-C_riesz_contraction": "FINITE_DIAGNOSTIC",
     "3.5-D_log_generator_finite_dim": "FINITE_DIAGNOSTIC",
-    "3.5-D_log_generator_infinite_dim": "NOT_ESTABLISHED",
+    "3.5-D_log_generator_infinite_dim": "THEOREM_PROVED",
     "3.5-E_scro_computational_certificate": "SCRO_CERTIFIED",
     "3.5-F_ym_euclidean_time_identification": "NOT_ESTABLISHED",
     "3.5-G_4d_os_reconstruction": "NOT_ESTABLISHED",
     "lean_formalization_3_5_A_to_C": "PROVEN",
     "lean_formalization_3_5_D1_finite_dim": "FINITE_DIMENSIONAL_PROVEN",
-    "lean_formalization_3_5_D2_infinite_dim": "NOT_ESTABLISHED",
-    "palomar_registration": "THEOREM_PROVED_FOR_3_5_ABC"
+    "lean_formalization_3_5_D2_infinite_dim": "THEOREM_PROVED",
+    "palomar_registration": "THEOREM_PROVED"
   },
   "explicit_exclusions": [
     "Does not prove Yang-Mills reflection positivity.",

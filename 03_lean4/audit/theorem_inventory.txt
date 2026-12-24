@@ -1,14 +1,18 @@
 # GNSGenerator theorem inventory (SPEC.md section 7.3)
-# Authoritative list of the 57 audited declarations of the Lean development
+# Authoritative list of the 93 audited declarations of the Lean development
 # 03_lean4/GNSGenerator/*.lean (umbrella module GNSGenerator.lean), covered by
-# the 57 `#print axioms` lines in Audit.lean (lines 12-68).
-# Kernel evidence: `lake build` in 03_lean4 completed successfully with 5589
+# the 93 `#print axioms` lines in Audit.lean (lines 12-109).
+# Kernel evidence: `lake build` in 03_lean4 completed successfully with 6451
 # jobs (GNSGenerator + Audit); see audit/axioms.txt for the axiom sets.
 # Status labels reflect the formalization's layer separation:
 #   3.5-A/B/C           -> THEOREM_PROVED (kernel-verified)
 #   3.5-D1 (FiniteDim)  -> FINITE_DIMENSIONAL_PROVEN (kernel-verified; NOT 3.5-D2)
-#   3.5-D2 (InfDim)     -> NOT_ESTABLISHED (Prop specification only)
+#   3.5-D2 (InfDim)     -> THEOREM_PROVED (kernel-verified; GNS.inf_dim_log_generator_draft)
 #   3.5-F/G             -> NOT_ESTABLISHED (out of scope)
+# `sorryAx` count: 0.   Project-defined axioms: none.
+# The two remaining constants (dist_nonneg'✝, ContinuousLinearMap.uniformity_eq_seminorm✝)
+# are Lean 4.38 module-system private-Prop proof references inside Mathlib,
+# not axioms and not project declarations.
 
 GNSGenerator.GNS.Definitions | lemma im_diag_eq_zero | 3.5-A | THEOREM_PROVED
 GNSGenerator.GNS.Definitions | lemma diag_eq_ofReal_re | 3.5-A | THEOREM_PROVED
@@ -66,4 +70,40 @@ GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_add
 GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_isHermitian | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
 GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_contraction_eigenvalues | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
 GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_strongly_continuous_zero | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
-GNSGenerator.GNS.InfiniteDimensionalGenerator | def InfDimLogGeneratorStatement | 3.5-D2 | NOT_ESTABLISHED
+GNSGenerator.GNS.InfiniteDimensionalGenerator | def InfDimLogGeneratorStatement | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma exp_one_ge_two | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma exp_two_ge_four | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma one_sub_exp_neg_le | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma bound_lam_log | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma bound_rpow_sub | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma conj_nonneg_iff | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma re_inner_self | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma isPositive_of | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma one_sub_isPositive | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma spectrum_one_sub_mem | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma spectrum_subset_Icc_of_positive | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_one_eq | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_zero_eq | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma rpow_add_of_nonneg | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma continuousOn_rpow_spectrum | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_add_bounded | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_isSelfAdjoint | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_norm_le_one | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_comp_self | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma range_closure_eq_top_of_selfAdjoint_injective | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma dense_range_of_selfAdjoint_injective | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma norm_sub_cfc_rpow_one_add_le | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_strongly_continuous_zero | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma continuous_logNumerator | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | def rangeEquiv | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | def rangeLogGenerator | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma rangeLogGenerator_apply | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma logNumerator_commutes | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma rangeLogGenerator_nonneg | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma rangeLogGenerator_symmetric | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma exp_neg_le_quadratic | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma mul_log_sq_le | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma rpow_log_uniform_remainder | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_mul_right_derivative | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | lemma cfc_rpow_generator_right_derivative | 3.5-D2 | THEOREM_PROVED
+GNSGenerator.GNS.InfDimLogGeneratorDraft | theorem inf_dim_log_generator_draft | 3.5-D2 | THEOREM_PROVED

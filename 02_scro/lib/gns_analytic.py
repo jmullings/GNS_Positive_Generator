@@ -155,8 +155,7 @@ def _extract_matrices(instance: Any) -> dict[str, np.ndarray]:
     """Pull ``K, B, C`` and the restriction ``A`` of the form off ``instance``.
 
     The finite model stores the form as ``A_true`` (the operator on ``range K``,
-    which is the ``A`` that the certificate binds to). ``A`` is accepted as an
-    alias for convenience.
+    which is the ``A`` that the certificate binds to).
     """
     names = ("K", "B", "C", "A_true")
     mats: dict[str, np.ndarray] = {}
@@ -165,8 +164,6 @@ def _extract_matrices(instance: Any) -> dict[str, np.ndarray]:
         if value is None:
             raise AnalyticError(f"instance is missing matrix {name!r}")
         mats[name] = np.asarray(value, dtype=np.complex128)
-    if "A" in mats:
-        mats["A"] = mats["A_true"]
     return {"K": mats["K"], "B": mats["B"], "C": mats["C"], "A": mats["A_true"]}
 
 

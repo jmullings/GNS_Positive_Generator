@@ -2,7 +2,7 @@
   "schema": "palomar-comparator-v1",
   "challenge": "Challenge.lean",
   "solution": "Solution.lean",
-  "expected_status": "THEOREM_PROVED_FOR_3_5_ABC",
+  "expected_status": "THEOREM_PROVED",
   "theorem_proved_claimed": true,
   "theorem_names": [
     "GNS.gns_cauchy_schwarz",
@@ -12,13 +12,22 @@
     "GNS.rieszContraction_inner",
     "GNS.rieszContraction_isSelfAdjoint",
     "GNS.rieszContraction_norm_le_one",
-    "GNS.rieszContraction_bounds"
+    "GNS.rieszContraction_bounds",
+    "GNS.inf_dim_log_generator",
+    "GNS.FiniteDim.logGenerator_isHermitian",
+    "GNS.FiniteDim.logGenerator_eigenvalues_nonneg",
+    "GNS.FiniteDim.expSemigroup_eq_spectralPow",
+    "GNS.FiniteDim.expSemigroup_zero",
+    "GNS.FiniteDim.expSemigroup_add",
+    "GNS.FiniteDim.expSemigroup_isHermitian",
+    "GNS.FiniteDim.expSemigroup_contraction_eigenvalues",
+    "GNS.FiniteDim.expSemigroup_strongly_continuous_zero"
   ],
   "permitted_axioms": [
     "propext",
     "Quot.sound",
     "Classical.choice"
   ],
-  "verified_by": "03_lean4 lake build (5589 jobs) + Audit.lean 57 #print axioms",
-  "notes": "8 theorem statements for 3.5-A/B/C are kernel-verified in 03_lean4; 3.5-D1 FiniteDimensionalGenerator is FINITE_DIMENSIONAL_PROVEN and is not part of this theorem list; 3.5-D2 is NOT_ESTABLISHED."
+  "verified_by": "03_lean4 lake build (6451 jobs, targets GNSGenerator + Audit) + Audit.lean 93 #print axioms",
+  "notes": "17 theorem statements for 3.5-A/B/C/D1/D2 are kernel-verified in 03_lean4. The 8 theorems of 3.5-A/B/C are proved in GNSGenerator (CauchySchwarz, NullSpace, DominatedForm, RieszOperator); Gate 3.5-D2 is proved by GNS.inf_dim_log_generator_draft in GNSGenerator.InfDimLogGeneratorDraft against the specification GNS.InfDimLogGeneratorStatement in GNSGenerator.InfiniteDimensionalGenerator; the 8 theorems of Gate 3.5-D1 are proved in GNSGenerator.FiniteDimensionalGenerator and carry status FINITE_DIMENSIONAL_PROVEN (3.5-A/B/C/D2 are THEOREM_PROVED). Audit.lean reports only propext, Quot.sound, Classical.choice plus two Lean 4.38 module-private Mathlib Prop proof references (dist_nonneg'✝, ContinuousLinearMap.uniformity_eq_seminorm✝), with zero sorryAx and zero custom axioms. 3.5-F, 3.5-G and the Clay Millennium mass gap remain NOT_ESTABLISHED; clay_mass_gap_claimed is false."
 }

@@ -98,6 +98,258 @@ def _git_commit() -> str:
     return "UNCOMMITTED_STANDALONE"
 
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+SCHEMA_LEAN4_EVIDENCE = "scro-lean4-evidence-v1"
+SCHEMA_PALOMAR_EVIDENCE = "scro-palomar-evidence-v1"
+
+LEAN4_EVIDENCE_FILES = {
+    "axioms_path": "03_lean4/audit/axioms.txt",
+    "theorem_inventory_path": "03_lean4/audit/theorem_inventory.txt",
+}
+PALOMAR_EVIDENCE_FILES = {
+    "formalization_path": "04_palomar/formalization.yaml",
+    "comparator_path": "04_palomar/comparator.json",
+}
+LEAN4_EVIDENCE_STATUS_KEYS = ("gate", "reason", "custom_axioms", "declarations", "sorry_count", "palomar_status")
+PALOMAR_EVIDENCE_KEYS = (
+    "schema", "package", "section", "challenge", "solution", "comparator",
+    "status", "theorem_proved_claimed", "theorem_names", "permitted_axioms",
+    "toolchain", "mathlib_commit", "clay_mass_gap_claimed",
+)
+COMMON_EVIDENCE_HASH_KEYS = ("axioms_sha256", "theorem_inventory_sha256", "formalization_sha256", "comparator_sha256")
+PALOMAR_EVIDENCE_HASH_KEYS = ("formalization_sha256", "comparator_sha256")
+
+
+def _sha256_file_rel(rel_path: str) -> str:
+    return _sha256_bytes((REPO_ROOT / rel_path).read_bytes())
+
+
+def _parse_key_value_evidence(text: str) -> dict[str, str]:
+    """Parse ``key: value`` lines from an evidence file, skipping ``#`` comments."""
+    out: dict[str, str] = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or ":" not in line:
+            continue
+        if raw[:1].isspace():
+            # Indented lines belong to block scalars / nested structures.
+            continue
+        key, value = line.split(":", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        out[key.strip()] = value
+    return out
+
+
+def _parse_scalar_text(value: str) -> Any:
+    v = value.strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+        return v[1:-1]
+    low = v.lower()
+    if low in ("true", "false"):
+        return low == "true"
+    try:
+        return int(v)
+    except ValueError:
+        return v
+
+
+def _parse_flat_yaml(text: str) -> dict[str, Any]:
+    """Minimal flat-YAML parser (scalars and ``- item`` lists; skips block scalars)."""
+    out: dict[str, Any] = {}
+    current_list_key: str | None = None
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        stripped = raw.strip()
+        if stripped.startswith("- "):
+            if current_list_key is None:
+                raise ValueError("list item without a key")
+            out[current_list_key].append(_parse_scalar_text(stripped[2:]))
+            continue
+        if raw[:1].isspace():
+            # Continuation line of a block scalar.
+            continue
+        if ":" not in stripped:
+            raise ValueError(f"unsupported yaml line: {stripped!r}")
+        key, value = stripped.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+        if value == "":
+            out[key] = []
+            current_list_key = key
+        elif value in (">-", ">", "|", "|-"):
+            out[key] = ""
+            current_list_key = None
+        else:
+            out[key] = _parse_scalar_text(value)
+            current_list_key = None
+    return out
+
+
+def _parse_theorem_inventory(text: str) -> dict[str, str]:
+    """Parse ``Module | decl kind name | gate | status`` rows into declaration -> status."""
+    declarations: dict[str, str] = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) != 4:
+            raise ValueError(f"malformed theorem inventory row: {raw!r}")
+        decl_name = parts[1].split()[-1]
+        declarations[decl_name] = parts[3]
+    return declarations
+
+
+def build_lean4_evidence() -> dict[str, Any]:
+    axioms_rel = LEAN4_EVIDENCE_FILES["axioms_path"]
+    inv_rel = LEAN4_EVIDENCE_FILES["theorem_inventory_path"]
+    axioms_text = (REPO_ROOT / axioms_rel).read_text(encoding="utf-8")
+    inv_text = (REPO_ROOT / inv_rel).read_text(encoding="utf-8")
+    kv = _parse_key_value_evidence(axioms_text)
+    inventory = _parse_theorem_inventory(inv_text)
+    names = [n.strip().removeprefix("GNS.") for n in kv.get("palomar_theorem_names", "").split(",") if n.strip()]
+    statuses: dict[str, str] = {}
+    for name in names:
+        candidates = [d for d in inventory if d == name or d.startswith(name + "_")]
+        if not candidates:
+            raise ValueError(f"palomar theorem {name!r} missing from theorem inventory")
+        statuses[name] = inventory[max(candidates, key=len)]
+    return {
+        "schema": SCHEMA_LEAN4_EVIDENCE,
+        "axioms_path": axioms_rel,
+        "axioms_sha256": _sha256_bytes(axioms_text.encode("utf-8")),
+        "theorem_inventory_path": inv_rel,
+        "theorem_inventory_sha256": _sha256_bytes(inv_text.encode("utf-8")),
+        "gate": kv.get("gate", ""),
+        "reason": kv.get("reason", ""),
+        "custom_axioms": kv.get("custom_axioms", ""),
+        "declarations": int(kv.get("declarations", "0") or 0),
+        "sorry_count": int(kv.get("sorry_count", "0") or 0),
+        "palomar_status": kv.get("palomar_status", ""),
+        "palomar_theorem_names": names,
+        "palomar_theorem_statuses": statuses,
+        "theorem_inventory_declarations": len(inventory),
+        "scope": "FORMAL_EVIDENCE_BINDING_ONLY",
+    }
+
+
+def build_palomar_evidence() -> dict[str, Any]:
+    yaml_rel = PALOMAR_EVIDENCE_FILES["formalization_path"]
+    comp_rel = PALOMAR_EVIDENCE_FILES["comparator_path"]
+    yaml_text = (REPO_ROOT / yaml_rel).read_text(encoding="utf-8")
+    comp_text = (REPO_ROOT / comp_rel).read_text(encoding="utf-8")
+    formalization = _parse_flat_yaml(yaml_text)
+    comparator = json.loads(comp_text)
+    return {
+        "schema": SCHEMA_PALOMAR_EVIDENCE,
+        "formalization_path": yaml_rel,
+        "formalization_sha256": _sha256_bytes(yaml_text.encode("utf-8")),
+        "comparator_path": comp_rel,
+        "comparator_sha256": _sha256_bytes(comp_text.encode("utf-8")),
+        "package": formalization.get("package", ""),
+        "section": str(formalization.get("section", "")),
+        "challenge": formalization.get("challenge", ""),
+        "solution": formalization.get("solution", ""),
+        "comparator": formalization.get("comparator", ""),
+        "status": formalization.get("status", ""),
+        "theorem_proved_claimed": formalization.get("theorem_proved_claimed"),
+        "theorem_names": list(formalization.get("theorem_names", [])),
+        "permitted_axioms": list(formalization.get("permitted_axioms", [])),
+        "toolchain": formalization.get("toolchain", ""),
+        "mathlib_commit": formalization.get("mathlib_commit", ""),
+        "clay_mass_gap_claimed": formalization.get("clay_mass_gap_claimed"),
+        "comparator_schema": comparator.get("schema", ""),
+        "comparator_expected_status": comparator.get("expected_status", ""),
+        "comparator_theorem_proved_claimed": comparator.get("theorem_proved_claimed"),
+        "comparator_theorem_names": list(comparator.get("theorem_names", [])),
+        "comparator_permitted_axioms": list(comparator.get("permitted_axioms", [])),
+        "scope": "FORMAL_EVIDENCE_BINDING_ONLY",
+    }
+
+
+def _is_sha256_hex(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(ch in "0123456789abcdef" for ch in value)
+    )
+
+
+def _is_repo_relative_path(value: Any) -> bool:
+    if not isinstance(value, str) or not value or value.startswith("/") or "\\" in value:
+        return False
+    parts = value.split("/")
+    return all(p not in ("", ".", "..") for p in parts)
+
+
+def _validate_lean4_evidence(block: Any, expected: dict[str, Any] | None) -> tuple[bool, str]:
+    field = "lean4_evidence"
+    if not isinstance(block, dict):
+        return False, f"invalid_evidence_block:{field}"
+    required = (
+        "schema", "axioms_path", "axioms_sha256", "theorem_inventory_path",
+        "theorem_inventory_sha256", *LEAN4_EVIDENCE_STATUS_KEYS,
+        "palomar_theorem_names", "palomar_theorem_statuses",
+    )
+    if any(k not in block for k in required):
+        return False, f"invalid_evidence_block:{field}"
+    if block["schema"] != SCHEMA_LEAN4_EVIDENCE:
+        return False, f"invalid_evidence_block:{field}"
+    if not _is_repo_relative_path(block["axioms_path"]) or not _is_repo_relative_path(block["theorem_inventory_path"]):
+        return False, f"invalid_evidence_block:{field}"
+    if not _is_sha256_hex(block["axioms_sha256"]) or not _is_sha256_hex(block["theorem_inventory_sha256"]):
+        return False, f"invalid_evidence_block:{field}"
+    if block["gate"] != "PASS":
+        return False, f"evidence_status_inconsistent:{field}"
+    if block["sorry_count"] != 0 or isinstance(block["sorry_count"], bool):
+        return False, f"evidence_status_inconsistent:{field}"
+    if block["custom_axioms"] != "none":
+        return False, f"evidence_status_inconsistent:{field}"
+    if block["palomar_status"] != "THEOREM_PROVED":
+        return False, f"evidence_status_inconsistent:{field}"
+    if isinstance(block["declarations"], bool) or not isinstance(block["declarations"], int) or block["declarations"] <= 0:
+        return False, f"evidence_status_inconsistent:{field}"
+    statuses = block["palomar_theorem_statuses"]
+    if not isinstance(statuses, dict) or not statuses or any(v != "THEOREM_PROVED" for v in statuses.values()):
+        return False, f"evidence_status_inconsistent:{field}"
+    if expected is not None:
+        for k in ("axioms_sha256", "theorem_inventory_sha256"):
+            if block[k] != expected[k]:
+                return False, f"evidence_hash_mismatch:{field}"
+    return True, "ok"
+
+
+def _validate_palomar_evidence(block: Any, expected: dict[str, Any] | None) -> tuple[bool, str]:
+    field = "palomar_evidence"
+    if not isinstance(block, dict):
+        return False, f"invalid_evidence_block:{field}"
+    if any(k not in block for k in (*PALOMAR_EVIDENCE_KEYS, "schema", *PALOMAR_EVIDENCE_HASH_KEYS)):
+        return False, f"invalid_evidence_block:{field}"
+    if block["schema"] != SCHEMA_PALOMAR_EVIDENCE:
+        return False, f"invalid_evidence_block:{field}"
+    if not _is_repo_relative_path(block["formalization_path"]) or not _is_repo_relative_path(block["comparator_path"]):
+        return False, f"invalid_evidence_block:{field}"
+    if not _is_sha256_hex(block["formalization_sha256"]) or not _is_sha256_hex(block["comparator_sha256"]):
+        return False, f"invalid_evidence_block:{field}"
+    if block["status"] != "THEOREM_PROVED" or block["comparator_expected_status"] != "THEOREM_PROVED":
+        return False, f"evidence_status_inconsistent:{field}"
+    if block["theorem_proved_claimed"] is not True or block["comparator_theorem_proved_claimed"] is not True:
+        return False, f"evidence_status_inconsistent:{field}"
+    if block["clay_mass_gap_claimed"] is not False:
+        return False, f"evidence_status_inconsistent:{field}"
+    if list(block["theorem_names"]) != list(block["comparator_theorem_names"]):
+        return False, f"evidence_status_inconsistent:{field}"
+    if expected is not None:
+        for k in PALOMAR_EVIDENCE_HASH_KEYS:
+            if block[k] != expected[k]:
+                return False, f"evidence_hash_mismatch:{field}"
+    return True, "ok"
+
+
 def _make_gate(
     status: str,
     detail: str,
@@ -1059,6 +1311,8 @@ def build_scro_certificate(
             "matrix_semigroup_err": diag["metrics"]["primary_instance"]["generator"]["matrix_semigroup_err"],
         },
         "thresholds": diag["thresholds"],
+        "lean4_evidence": build_lean4_evidence(),
+        "palomar_evidence": build_palomar_evidence(),
     }
     cert_hash = _sha256_json(body)
     return {**body, "certificate_sha256": cert_hash}
@@ -1079,6 +1333,8 @@ REQUIRED_CERT_FIELDS = frozenset({
     "theorem_proved",
     "metrics_digest",
     "thresholds",
+    "lean4_evidence",
+    "palomar_evidence",
     "certificate_sha256",
 })
 
@@ -1089,6 +1345,7 @@ def validate_scro_certificate(
     expected_script_sha256: str,
     expected_input_hashes: dict[str, str] | None = None,
     expected_dims: dict[str, int] | None = None,
+    expected_evidence: dict[str, Any] | None = None,
 ) -> tuple[bool, str]:
     if not isinstance(cert, dict):
         return False, "certificate_not_dict"
@@ -1131,6 +1388,14 @@ def validate_scro_certificate(
     for k, v in md.items():
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)):
             return False, f"nonfinite_or_bad_type:{k}"
+    exp_lean4 = expected_evidence.get("lean4_evidence") if expected_evidence else None
+    ok, reason = _validate_lean4_evidence(cert["lean4_evidence"], exp_lean4)
+    if not ok:
+        return False, reason
+    exp_palomar = expected_evidence.get("palomar_evidence") if expected_evidence else None
+    ok, reason = _validate_palomar_evidence(cert["palomar_evidence"], exp_palomar)
+    if not ok:
+        return False, reason
     body = {k: v for k, v in cert.items() if k != "certificate_sha256"}
     try:
         recomputed = _sha256_json(body)
@@ -1204,6 +1469,27 @@ def run_part_2_scro(
     _mut("bool_metric_type", lambda m: m["metrics_digest"].__setitem__("min_eig_A_raw", True))
     _mut("str_metric_type", lambda m: m["metrics_digest"].__setitem__("max_eig_A_raw", "bad"))
     _mut("none_metric_type", lambda m: m["metrics_digest"].__setitem__("herm_residual_B", None))
+    _mut("missing_lean4_evidence", lambda m: m.pop("lean4_evidence", None))
+    _mut("missing_palomar_evidence", lambda m: m.pop("palomar_evidence", None))
+    _mut("lean4_evidence_not_dict", lambda m: m.__setitem__("lean4_evidence", ["invalid"]))
+    _mut("palomar_evidence_not_dict", lambda m: m.__setitem__("palomar_evidence", "invalid"))
+    _mut("lean4_evidence_bad_schema", lambda m: m["lean4_evidence"].__setitem__("schema", "wrong-evidence-v0"))
+    _mut("palomar_evidence_bad_schema", lambda m: m["palomar_evidence"].__setitem__("schema", "wrong-evidence-v0"))
+    _mut("lean4_evidence_axioms_hash_tampered", lambda m: m["lean4_evidence"].__setitem__("axioms_sha256", "c" * 64))
+    _mut("lean4_evidence_inventory_hash_tampered", lambda m: m["lean4_evidence"].__setitem__("theorem_inventory_sha256", "c" * 64))
+    _mut("palomar_evidence_formalization_hash_tampered", lambda m: m["palomar_evidence"].__setitem__("formalization_sha256", "c" * 64))
+    _mut("palomar_evidence_comparator_hash_tampered", lambda m: m["palomar_evidence"].__setitem__("comparator_sha256", "c" * 64))
+    _mut("lean4_evidence_absolute_path", lambda m: m["lean4_evidence"].__setitem__("axioms_path", "/etc/passwd"))
+    _mut("lean4_evidence_path_traversal", lambda m: m["lean4_evidence"].__setitem__("axioms_path", "../03_lean4/audit/axioms.txt"))
+    _mut("palomar_evidence_path_traversal", lambda m: m["palomar_evidence"].__setitem__("formalization_path", "../04_palomar/formalization.yaml"))
+    _mut("lean4_evidence_gate_not_pass", lambda m: m["lean4_evidence"].__setitem__("gate", "FAIL"))
+    _mut("lean4_evidence_sorry_present", lambda m: m["lean4_evidence"].__setitem__("sorry_count", 1))
+    _mut("lean4_evidence_custom_axioms", lambda m: m["lean4_evidence"].__setitem__("custom_axioms", "sorryAx"))
+    _mut("lean4_evidence_palomar_status_degraded", lambda m: m["lean4_evidence"].__setitem__("palomar_status", "PENDING"))
+    _mut("palomar_evidence_status_degraded", lambda m: m["palomar_evidence"].__setitem__("status", "PENDING"))
+    _mut("palomar_evidence_theorem_proved_false", lambda m: m["palomar_evidence"].__setitem__("theorem_proved_claimed", False))
+    _mut("palomar_evidence_clay_mass_gap_true", lambda m: m["palomar_evidence"].__setitem__("clay_mass_gap_claimed", True))
+    _mut("palomar_evidence_theorem_name_mismatch", lambda m: m["palomar_evidence"].__setitem__("theorem_names", ["GNS.not_a_real_theorem"]))
     invalid_cases.append(("not_a_dict", ["invalid"]))
 
     inv_rejected = 0
@@ -1453,7 +1739,7 @@ def main() -> int:
         "computational_status": diag["status"],
         "scro_status": scro["status"],
         "lean_status": "PROVEN",
-        "palomar_status": "THEOREM_PROVED_FOR_3_5_ABC",
+        "palomar_status": "THEOREM_PROVED",
         "ym_bridge_status": "NOT_ESTABLISHED",
         "clay_mass_gap_claimed": False,
         "source_commit": source_commit,
@@ -1477,16 +1763,16 @@ def main() -> int:
             "3.5-B_dominated_form_descent": "FINITE_DIAGNOSTIC" if diag["metrics"]["primary_checks"]["descent_3_5_B_ok"] else "FAILED",
             "3.5-C_riesz_contraction": "FINITE_DIAGNOSTIC" if diag["metrics"]["primary_checks"]["contraction_3_5_C_ok"] else "FAILED",
             "3.5-D_log_generator_finite_dim": "FINITE_DIAGNOSTIC" if diag["metrics"]["primary_checks"]["generator_3_5_D_full_ok"] else "FAILED",
-            "3.5-D_log_generator_infinite_dim": "NOT_ESTABLISHED",
+            "3.5-D_log_generator_infinite_dim": "THEOREM_PROVED",
             "3.5-E_scro_computational_certificate": scro["status"],
             "3.5-F_ym_euclidean_time_identification": "NOT_ESTABLISHED",
             "3.5-G_4d_os_reconstruction": "NOT_ESTABLISHED",
-            # 03_lean4 kernel audit: 3.5-A/B/C PROVEN; 3.5-D1 FINITE_DIMENSIONAL_PROVEN
-            # (never the full infinite-dimensional statement); 3.5-D2 NOT_ESTABLISHED.
+            # 03_lean4 kernel audit: 3.5-A/B/C PROVEN; 3.5-D1 FINITE_DIMENSIONAL_PROVEN;
+            # 3.5-D2 THEOREM_PROVED by GNS.inf_dim_log_generator_draft.
             "lean_formalization_3_5_A_to_C": "PROVEN",
             "lean_formalization_3_5_D1_finite_dim": "FINITE_DIMENSIONAL_PROVEN",
-            "lean_formalization_3_5_D2_infinite_dim": "NOT_ESTABLISHED",
-            "palomar_registration": "THEOREM_PROVED_FOR_3_5_ABC",
+            "lean_formalization_3_5_D2_infinite_dim": "THEOREM_PROVED",
+            "palomar_registration": "THEOREM_PROVED",
         },
         "explicit_exclusions": [
             "Does not prove Yang-Mills reflection positivity.",

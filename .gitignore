@@ -29,3 +29,5 @@ htmlcov/
 # Build / scratch outputs
 build/
 dist/
+TODO.md
+SPEC.md
