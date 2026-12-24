@@ -42,14 +42,19 @@ python3 scripts/check_claim_matrix.py
     checkout root, not against `project_path`. The file is committed at
     `03_lean4/comparator.json`, so the option must be that
     repository-relative path.
-- Attempt 2 — Correction (in progress):
-  - Repository / commit: `jmullings/GNS_Positive_Generator` @ the commit
-    that adds this record
+- Attempt 2 — Verification requested (in progress):
+  - Submission ID: `9xr4i6wgtean`
+  - Repository / commit: `jmullings/GNS_Positive_Generator` @
+    `b95a0453d8c6b3ff94167c508b67b3a8452b85c0`
   - Requested paths: `project_path = 03_lean4`,
     `comparator_config_path = 03_lean4/comparator.json`,
     `formalization_metadata_path = 04_palomar/formalization.yaml`
+  - Intake source preflight: `pass` (15/15 files). Verification run
+    `51652233242` queued on `PalomarRegistry/PalomarSubmission`.
   - All proof sources, the Comparator configuration, and the metadata are
     unchanged; only the option path is corrected.
+  - Relationship value is the canonical `maintainer` (the prose label used by
+    the reusable workflow `options` JSON is not accepted by `POST /api/submit`).
 - In every attempt the verification tag `palomar-verify-…` and proof gist
   were deleted after intake (`proof_consumed: true`); no submission tokens
   are recorded here.
