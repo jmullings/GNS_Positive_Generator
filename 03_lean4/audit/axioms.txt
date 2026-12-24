@@ -1,0 +1,31 @@
+# Axiom audit (SPEC.md section 7.4)
+# The development is the module family 03_lean4/GNSGenerator/*.lean (57 audited
+# declarations, see theorem_inventory.txt) with no `sorry` and no custom
+# `axiom` declarations.
+#
+# Build gate: PASS
+#   command   : lake build   (run in 03_lean4)
+#   result    : "Build completed successfully (5589 jobs)."
+#   target    : defaultTargets = ["GNSGenerator", "Audit"]
+#   artifacts : .lake/build/lib/lean/Audit.olean plus the nine
+#               .lake/build/lib/lean/GNSGenerator/*.olean modules
+#
+# Every declaration listed in theorem_inventory.txt is reported by
+# `#print axioms` (Audit.lean lines 12-68). Dependency sets:
+#   propext, Classical.choice, Quot.sound  (all 57 declarations)
+#   plus dist_nonneg'  (declarations that go through the normed/inner-product
+#                       construction: gnsQuotientCore onward)
+#   plus ContinuousLinearMap.uniformity_eq_seminorm'  (extendedDualMap onward)
+#
+# Permitted foundational axioms: propext, Classical.choice, Quot.sound.
+# The two remaining constants are Mathlib-internal (InnerProductSpace and
+# ContinuousLinearMap norm/uniformity lemmas), not project axioms.
+# `sorryAx` count: 0.   Project-defined axioms: none.
+#
+# Regenerate with: cd 03_lean4 && lake build && lake env lean Audit.lean
+gate: PASS
+reason: lake build completed successfully (5589 jobs); Audit.lean #print axioms covers all 57 declarations
+custom_axioms: none
+declarations: 57
+sorry_count: 0
+mathlib_internal_constants: dist_nonneg', ContinuousLinearMap.uniformity_eq_seminorm'

@@ -1,0 +1,24 @@
+name: gns-ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - run: python 01_naive_computational/tests/test_gns_finite_model.py
+      - run: python 02_scro/validators/validate_scro.py --out 02_scro/reports/scro_audit.json
+      - run: python scripts/check_claim_matrix.py
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: 03_lean4
+      - name: axiom audit
+        working-directory: 03_lean4
+        run: lake env lean Audit.lean

@@ -1,0 +1,11 @@
+GNS Positive Generator
+======================
+
+Proof-artifact repository for the Section 3.5 abstract GNS reconstruction
+(Yang–Mills §3.5). See SPEC.md for the authoritative layout and evidence rules.
+
+Third-party software:
+  - NumPy (BSD-3-Clause) — used only in Part I/II Python scripts.
+  - Lean 4 / Mathlib (Apache-2.0 / Apache-2.0) — not vendored.
+
+No continuum mass gap or Clay Millennium Problem claim is made.

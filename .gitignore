@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.tmp
+*.log
+
+# Lean / Lake
+.lake/
+03_lean4/.lake/
+*.olean
+*.ilean
+
+# Build / scratch outputs
+build/
+dist/

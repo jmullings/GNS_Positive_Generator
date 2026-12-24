@@ -1,0 +1,24 @@
+{
+  "schema": "palomar-comparator-v1",
+  "challenge": "Challenge.lean",
+  "solution": "Solution.lean",
+  "expected_status": "THEOREM_PROVED_FOR_3_5_ABC",
+  "theorem_proved_claimed": true,
+  "theorem_names": [
+    "GNS.gns_cauchy_schwarz",
+    "GNS.gns_null_iff_orthogonal",
+    "GNS.gns_dominated_form_vanishes_right",
+    "GNS.gns_dominated_form_bounded",
+    "GNS.rieszContraction_inner",
+    "GNS.rieszContraction_isSelfAdjoint",
+    "GNS.rieszContraction_norm_le_one",
+    "GNS.rieszContraction_bounds"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "verified_by": "03_lean4 lake build (5589 jobs) + Audit.lean 57 #print axioms",
+  "notes": "8 theorem statements for 3.5-A/B/C are kernel-verified in 03_lean4; 3.5-D1 FiniteDimensionalGenerator is FINITE_DIMENSIONAL_PROVEN and is not part of this theorem list; 3.5-D2 is NOT_ESTABLISHED."
+}

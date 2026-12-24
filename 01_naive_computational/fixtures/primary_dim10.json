@@ -1,0 +1,8 @@
+{
+  "schema": "gns-finite-config-v1",
+  "dim_V": 10,
+  "rank_q": 6,
+  "scale": 1.0,
+  "seed": 20261224,
+  "lam_c_primary": [0.20, 0.34, 0.50, 0.68, 0.85, 1.0]
+}

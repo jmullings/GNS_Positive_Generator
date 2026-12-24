@@ -1,0 +1,12 @@
+{
+  "schema": "gns-environment-versions-v1",
+  "python": "3.14.10",
+  "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+  "numpy": "2.5.4",
+  "lean_toolchain": "leanprover/lean4:v4.38.0-rc2",
+  "third_party_dependencies": [
+    "numpy"
+  ],
+  "jsonschema_used": false,
+  "mathlib_rev": "7676f2d695a1d678c07961ef96dcc9ed426f69b4"
+}

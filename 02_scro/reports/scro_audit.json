@@ -1,0 +1,175 @@
+{
+  "schema": "scro-gns-audit-v1",
+  "status": "SCRO_CERTIFIED",
+  "scope": "FINITE_DIMENSIONAL_ONLY",
+  "theorem_proved": false,
+  "gate_count": 8,
+  "gate_schema_problems": [],
+  "certificate_problems": [],
+  "primary_certificate_accepted": true,
+  "certificate_validation": {
+    "valid_certificates": {
+      "total": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "failures": []
+    },
+    "invalid_certificates": {
+      "total": 19,
+      "rejected": 19,
+      "incorrectly_accepted": 0,
+      "leaks": []
+    }
+  },
+  "gates": {
+    "SCRO-GNS-01": {
+      "status": "PASS",
+      "detail": "Input integrity and provenance hashes bound to certificate.",
+      "metrics": {
+        "input_hashes": {
+          "K_sha256": "9e82c4893c88eece39cf15fb38031b57ad402baf0103a077cd8f76055b0e8133",
+          "B_sha256": "f3ca821b23ac68e268c6bf008c2a21c47d39da37c2ff8157f4b1b8f304a41b7b",
+          "C_sha256": "002528c433dbf649f1f9175b670e62900e62a0279e3f8b4efb729dd1e07ea7dd"
+        },
+        "config_hash": "dbf1847b4e5b758fa62c7466666da3a5ff2e152ab3bc529763951c6925284f12"
+      },
+      "thresholds": {
+        "require_sha256": true
+      },
+      "evidence": [
+        "a557b15a1e70a5ff73c0335e7a068e8eaf8d921f81a756b63f7ce1bdd1450b74"
+      ]
+    },
+    "SCRO-GNS-02": {
+      "status": "PASS",
+      "detail": "Raw Hermitian residuals checked without silent symmetrization.",
+      "metrics": {
+        "herm_residual_K": 0.0,
+        "herm_residual_B": 0.0
+      },
+      "thresholds": {
+        "herm_rtol": 1e-12
+      },
+      "evidence": [
+        "primary_instance.herm_residual_K",
+        "primary_instance.herm_residual_B"
+      ]
+    },
+    "SCRO-GNS-03": {
+      "status": "PASS",
+      "detail": "PSD and domination 0 <= B <= K checked on raw eigenvalues.",
+      "metrics": {
+        "min_eig_K_raw": -4.406268442874258e-16,
+        "min_eig_B_raw": -4.098959644362689e-16,
+        "min_eig_K_minus_B_raw": -8.147252273471385e-17
+      },
+      "thresholds": {
+        "psd_rtol": 1e-11
+      },
+      "evidence": [
+        "primary_instance.gram_eigenvalues_raw",
+        "primary_instance.K_minus_B_min_eig_raw"
+      ]
+    },
+    "SCRO-GNS-04": {
+      "status": "PASS",
+      "detail": "Null-space equivalence, closure, quotient isometry, and descent of b.",
+      "metrics": {
+        "isometry_err": 1.8968611569659597e-15,
+        "max_q_nn": 6.270525285556391e-17,
+        "max_q_nw": 1.4400838045461713e-15,
+        "null_closure_err": 1.1994613745467646e-15,
+        "max_b_vn": 7.431149497832769e-16,
+        "descent_invariance_err": 2.886579864025407e-15
+      },
+      "thresholds": {
+        "op_tol": 1e-10,
+        "cond_scaled_iso_tol": 2.828427124746191e-10
+      },
+      "evidence": [
+        "primary_instance.isometry_err",
+        "primary_instance.descent_invariance_err"
+      ]
+    },
+    "SCRO-GNS-05": {
+      "status": "PASS",
+      "detail": "Boundedness of b_hat verified before Riesz representation <Ax, y> = b_hat(x, y).",
+      "metrics": {
+        "max_b_hat_bound_viol_before_riesz": 0.0,
+        "max_riesz_defining_eq_err": 1.790180836524724e-15,
+        "A_herm_residual": 4.1049237399747844e-16,
+        "min_eig_A_raw": 0.2,
+        "max_eig_A_raw": 0.999999999999999,
+        "op_norm_A": 0.9999999999999993
+      },
+      "thresholds": {
+        "op_tol": 1e-10,
+        "cond_scaled_op_tol": 2.828427124746191e-10
+      },
+      "evidence": [
+        "primary_instance.A_eigenvalues_raw",
+        "primary_instance.max_riesz_defining_eq_err"
+      ]
+    },
+    "SCRO-GNS-06": {
+      "status": "PASS",
+      "detail": "Injectivity ker(A) = {0} checked separately from PSD.",
+      "metrics": {
+        "injective_on_H": true,
+        "dim_ker_A": 0,
+        "min_eig_A_raw": 0.2
+      },
+      "thresholds": {
+        "inj_tol": 1e-10
+      },
+      "evidence": [
+        "primary_instance.generator.dim_ker_A"
+      ]
+    },
+    "SCRO-GNS-07": {
+      "status": "PASS",
+      "detail": "Finite-dimensional H = -log(A) >= 0 and contraction semigroup e^{-tH} = A^t.",
+      "metrics": {
+        "H_min_eig_raw": 9.992007221626415e-16,
+        "H_max_eig_raw": 1.6094379124341003,
+        "matrix_semigroup_err": 1.5422462453571532e-16,
+        "semigroup_law_err": 1.3597399555105182e-16,
+        "strong_continuity_norms": [
+          0.11730685614857454,
+          0.0012633595875620753,
+          1.2643197024888833e-06,
+          1.2643206730292108e-09
+        ],
+        "gregory_128_fro_err": 3.4277161406339684e-15,
+        "taylor_exp_fro_err": 2.3856120173899063e-14
+      },
+      "thresholds": {
+        "cond_scaled_op_tol": 2.828427124746191e-10
+      },
+      "evidence": [
+        "primary_instance.generator.matrix_semigroup_err"
+      ]
+    },
+    "SCRO-GNS-08": {
+      "status": "PASS",
+      "detail": "Certificate replay, tampering, staleness, dimension, and type validation.",
+      "metrics": {
+        "valid_total": 3,
+        "valid_accepted": 3,
+        "valid_rejected": 0,
+        "invalid_total": 19,
+        "invalid_rejected": 19,
+        "invalid_incorrectly_accepted": 0
+      },
+      "thresholds": {
+        "valid_accepted_equals_total": true,
+        "invalid_incorrectly_accepted": 0
+      },
+      "evidence": [
+        "a557b15a1e70a5ff73c0335e7a068e8eaf8d921f81a756b63f7ce1bdd1450b74",
+        "c6322b715045e7cd2fd1113ba3767f1a8155babf3763243a8e8572feba685cfd",
+        "4800331d26c1c9ff945f351ff9881df1d0e2596f3d531fbc0e2dcd3e32f310fa"
+      ]
+    }
+  }
+}

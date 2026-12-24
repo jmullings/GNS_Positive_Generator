@@ -1,0 +1,12 @@
+name = "GNSGenerator"
+version = "0.1.0"
+defaultTargets = ["GNSGenerator", "Audit"]
+
+[[lean_lib]]
+name = "GNSGenerator"
+globs = ["GNSGenerator", "GNSGenerator.+", "Audit"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "master"

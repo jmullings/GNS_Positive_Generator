@@ -1,0 +1,388 @@
+{
+  "schema": "gns-finite-diagnostic-v1",
+  "run_id": "9d7fc4bf-9c59-4fc0-a271-0ac611676ada",
+  "source_commit": "UNCOMMITTED_STANDALONE",
+  "seed": 20261224,
+  "dimensions": {
+    "dim_V": 10,
+    "quotient_dim": 6,
+    "nullity": 4
+  },
+  "assumptions": {
+    "form_convention": "conjugate-linear in first slot, linear in second slot",
+    "riesz_convention": "<A x, y>_H = b_hat(x, y)",
+    "construction": "B = K^(1/2) C K^(1/2) with 0 <= C <= I",
+    "injectivity_checked_separately": true,
+    "silent_symmetrization": false,
+    "silent_eigenvalue_clipping": false,
+    "scope": "FINITE_DIMENSIONAL_ONLY"
+  },
+  "metrics": {
+    "primary_instance": {
+      "scale_K": 4.243748888153394,
+      "scale_B": 2.684897046109054,
+      "herm_residual_K": 0.0,
+      "herm_residual_B": 0.0,
+      "gram_eigenvalues_raw": [
+        -4.406268442874258e-16,
+        -1.2079643818119252e-16,
+        2.6831689877341045e-18,
+        1.2402925242271804e-16,
+        0.3999999999999997,
+        0.6062866266041591,
+        0.9189586839976277,
+        1.3928809012737986,
+        2.111212657236632,
+        3.1999999999999997
+      ],
+      "B_eigenvalues_raw": [
+        -4.098959644362689e-16,
+        -8.616851665583551e-17,
+        -1.9649455676567867e-17,
+        1.284098157024311e-16,
+        0.16746000303425904,
+        0.259764670015653,
+        0.5049959610211878,
+        0.7812425625670815,
+        1.0611050855107136,
+        2.2631497403154195
+      ],
+      "K_minus_B_min_eig_raw": -8.147252273471385e-17,
+      "cond_support_K": 8.000000000000005,
+      "cond_full_K": null,
+      "full_K_is_singular": true,
+      "cs_q_max_viol": 0.0,
+      "max_q_imag": 3.552713678800501e-15,
+      "max_q_nn": 6.270525285556391e-17,
+      "max_q_nw": 1.4400838045461713e-15,
+      "null_closure_err": 1.1994613745467646e-15,
+      "isometry_err": 1.8968611569659597e-15,
+      "cs_b_max_viol": 0.0,
+      "max_b_imag": 1.3322676295501878e-15,
+      "dom_lower_viol": 0.0,
+      "dom_upper_viol": 0.0,
+      "max_b_nn": 5.1300143029393345e-17,
+      "max_b_vn": 7.431149497832769e-16,
+      "max_b_nw": 7.758016202282009e-16,
+      "descent_invariance_err": 2.886579864025407e-15,
+      "leakage_block_norm": 4.697145458044187e-16,
+      "null_block_norm": 1.0496176500810933e-16,
+      "max_b_hat_bound_viol_before_riesz": 0.0,
+      "max_riesz_defining_eq_err": 1.790180836524724e-15,
+      "A_herm_residual": 4.1049237399747844e-16,
+      "A_eigenvalues_raw": [
+        0.2,
+        0.34,
+        0.49999999999999967,
+        0.6799999999999998,
+        0.8499999999999993,
+        0.999999999999999
+      ],
+      "min_eig_A_raw": 0.2,
+      "max_eig_A_raw": 0.999999999999999,
+      "op_norm_A": 0.9999999999999993,
+      "generator": {
+        "status": "FINITE_DIAGNOSTIC",
+        "scope": "FULL_H_FINITE_DIM",
+        "full_space_generator_defined": true,
+        "restricted_H_plus_generator_defined": true,
+        "injective_on_H": true,
+        "dim_ker_A": 0,
+        "dim_H_plus": 6,
+        "H_eigenvalues_raw": [
+          1.6094379124341003,
+          1.0788096613719298,
+          0.693147180559946,
+          0.3856624808119849,
+          0.16251892949777572,
+          9.992007221626415e-16
+        ],
+        "H_min_eig_raw": 9.992007221626415e-16,
+        "H_max_eig_raw": 1.6094379124341003,
+        "H_herm_residual": 1.1506853769672338e-16,
+        "max_exp_neg_tH_vs_At_err": 1.6653345369377348e-16,
+        "matrix_semigroup_err": 1.5422462453571532e-16,
+        "semigroup_law_err": 1.3597399555105182e-16,
+        "s0_identity_err": 0.0,
+        "max_semigroup_contraction_viol": 0.0,
+        "strong_continuity_dts": [
+          0.1,
+          0.001,
+          1e-06,
+          1e-09
+        ],
+        "strong_continuity_norms": [
+          0.11730685614857454,
+          0.0012633595875620753,
+          1.2643197024888833e-06,
+          1.2643206730292108e-09
+        ],
+        "strong_continuity_monotone": true,
+        "unitarity_defect_semigroup_not_group": 2.077266429385616,
+        "gregory_series_fro_errors": {
+          "4": 0.009188865686138517,
+          "8": 0.0001991317482084798,
+          "16": 1.6145800196454285e-07,
+          "32": 1.9368970165841603e-13,
+          "64": 3.4277161406339684e-15,
+          "128": 3.4277161406339684e-15
+        },
+        "taylor_exp_fro_error": 2.3856120173899063e-14
+      }
+    },
+    "primary_checks": {
+      "hermitian_K_ok": true,
+      "hermitian_B_ok": true,
+      "psd_K_ok": true,
+      "psd_B_ok": true,
+      "domination_0_le_B_le_K_ok": true,
+      "quotient_3_5_A_ok": true,
+      "descent_3_5_B_ok": true,
+      "contraction_3_5_C_ok": true,
+      "injective_A_ok": true,
+      "generator_3_5_D_full_ok": true,
+      "all_positive_checks_ok": true
+    },
+    "non_spectral_series_ok": true,
+    "scale_equivariance": {
+      "scales": [
+        1e-100,
+        1e-60,
+        1e-30,
+        1e-12,
+        1.0,
+        1000000000000.0,
+        1e+30,
+        1e+60,
+        1e+100
+      ],
+      "rows": [
+        {
+          "lambda": 1e-100,
+          "eig_A_drift": 4.440892098500626e-16,
+          "eig_H_drift": 2.220446049250313e-15,
+          "normalized_descent_residual": 9.183421580130527e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1e-60,
+          "eig_A_drift": 9.992007221626409e-16,
+          "eig_H_drift": 3.1086244689504383e-15,
+          "normalized_descent_residual": 6.842699408210569e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1e-30,
+          "eig_A_drift": 8.881784197001252e-16,
+          "eig_H_drift": 1.7763568394002505e-15,
+          "normalized_descent_residual": 6.633013364069299e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1e-12,
+          "eig_A_drift": 3.885780586188048e-16,
+          "eig_H_drift": 2.220446049250313e-15,
+          "normalized_descent_residual": 7.182120359787152e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1.0,
+          "eig_A_drift": 0.0,
+          "eig_H_drift": 0.0,
+          "normalized_descent_residual": 6.744448217559655e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1000000000000.0,
+          "eig_A_drift": 5.551115123125783e-16,
+          "eig_H_drift": 1.3322676295501878e-15,
+          "normalized_descent_residual": 7.196575663731116e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1e+30,
+          "eig_A_drift": 1.4432899320127035e-15,
+          "eig_H_drift": 1.4432899320127045e-15,
+          "normalized_descent_residual": 7.84777488038204e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1e+60,
+          "eig_A_drift": 2.1094237467877974e-15,
+          "eig_H_drift": 2.1094237467877982e-15,
+          "normalized_descent_residual": 8.434192298416963e-16,
+          "passed": true
+        },
+        {
+          "lambda": 1e+100,
+          "eig_A_drift": 4.440892098500626e-16,
+          "eig_H_drift": 2.6645352591003757e-15,
+          "normalized_descent_residual": 4.910263529970522e-16,
+          "passed": true
+        }
+      ],
+      "all_passed": true
+    },
+    "small_eigenvalue_unboundedness": {
+      "rows": [
+        {
+          "lam_min": 0.1,
+          "H_max": 2.3025850929940455,
+          "sg_exp_t05": 0.316227766016838,
+          "sg_pow_t05": 0.31622776601683794,
+          "sg_rel_err": 1.7554167342883504e-16,
+          "passed": true
+        },
+        {
+          "lam_min": 0.0001,
+          "H_max": 9.210340371976182,
+          "sg_exp_t05": 0.010000000000000005,
+          "sg_pow_t05": 0.01,
+          "sg_rel_err": 5.204170427930421e-16,
+          "passed": true
+        },
+        {
+          "lam_min": 1e-12,
+          "H_max": 27.631021115928547,
+          "sg_exp_t05": 1.0000000000000004e-06,
+          "sg_pow_t05": 1e-06,
+          "sg_rel_err": 4.2351647362715017e-16,
+          "passed": true
+        },
+        {
+          "lam_min": 1e-30,
+          "H_max": 69.07755278982137,
+          "sg_exp_t05": 1.0000000000000013e-15,
+          "sg_pow_t05": 1e-15,
+          "sg_rel_err": 1.1832913578315177e-15,
+          "passed": true
+        },
+        {
+          "lam_min": 1e-100,
+          "H_max": 230.25850929940458,
+          "sg_exp_t05": 9.999999999999944e-51,
+          "sg_pow_t05": 1e-50,
+          "sg_rel_err": 5.578646050633882e-15,
+          "passed": true
+        }
+      ],
+      "monotone_growth": true,
+      "all_passed": true
+    },
+    "inf_dim_completion_counterexample": {
+      "statement": "Strict positivity of b on V / N_q alone does not guarantee ker(A) = {0} on the Hilbert completion H; injectivity of A on H is an additional hypothesis.",
+      "sequence": [
+        {
+          "N": 10,
+          "dist_to_e0_sq": 0.1111111111111111,
+          "b_on_witness": 0.03492553399960808
+        },
+        {
+          "N": 100,
+          "dist_to_e0_sq": 0.010101010101010102,
+          "b_on_witness": 0.0005282499252769738
+        },
+        {
+          "N": 1000,
+          "dist_to_e0_sq": 0.001001001001001001,
+          "b_on_witness": 7.499462285659378e-06
+        },
+        {
+          "N": 10000,
+          "dist_to_e0_sq": 0.00010001000100010001,
+          "b_on_witness": 9.789463830915927e-08
+        }
+      ],
+      "monotone_collapse_to_kernel": true,
+      "passed": true
+    }
+  },
+  "thresholds": {
+    "herm_rtol": 1e-12,
+    "psd_rtol": 1e-11,
+    "null_rtol": 1e-11,
+    "inj_tol": 1e-10,
+    "op_tol": 1e-10,
+    "cond_scaled_op_tol": 2.828427124746191e-10,
+    "cond_scaled_iso_tol": 2.828427124746191e-10
+  },
+  "negative_controls": {
+    "controls": {
+      "non_hermitian_input": {
+        "detected": true,
+        "observed_status": "FAILED",
+        "observed_reason": "non_hermitian_input",
+        "raw_herm_residual_B": 5.748572539303354
+      },
+      "indefinite_gram_matrix": {
+        "detected": true,
+        "observed_status": "FAILED",
+        "observed_reason": "indefinite_gram_matrix",
+        "raw_min_eig_K": -0.34999999999999964
+      },
+      "domination_violation_B_gt_K": {
+        "detected": true,
+        "observed_status": "NOT_ESTABLISHED",
+        "raw_K_minus_B_min_eig": -0.45778762657286876,
+        "raw_max_eig_A": 1.4
+      },
+      "nonzero_null_space_leakage": {
+        "detected": true,
+        "observed_status": "NOT_ESTABLISHED",
+        "raw_leakage_block_norm": 0.24999999999999975,
+        "raw_max_b_vn": 0.3856163372085269
+      },
+      "non_injective_A": {
+        "detected": true,
+        "observed_status": "NOT_ESTABLISHED",
+        "raw_min_eig_A": 1.411650741766777e-16,
+        "dim_ker_A": 1,
+        "restricted_H_plus_ok": true
+      },
+      "near_zero_eigenvalue_A": {
+        "detected": true,
+        "observed_status": "NOT_ESTABLISHED",
+        "raw_min_eig_A": 1.0011686105859011e-13,
+        "inj_tol": 1e-10
+      },
+      "eigenvalue_gt_one": {
+        "detected": true,
+        "observed_status": "NOT_ESTABLISHED",
+        "raw_max_eig_A": 1.2499999999999993,
+        "raw_negative_energy": -0.2231435513142092
+      },
+      "ill_conditioned_support_basis": {
+        "detected": true,
+        "observed_status": "FAILED",
+        "observed_reason": "induced_operator_not_hermitian",
+        "cond_support_K": 99999999.68871956,
+        "isometry_err": 4.356754580223932e-09,
+        "max_riesz_defining_eq_err": 4.182456646212369e-09,
+        "A_herm_residual": 1.086588651786688e-09
+      },
+      "deliberately_perturbed_symmetry": {
+        "detected": true,
+        "observed_status": "FAILED",
+        "observed_reason": "non_hermitian_input",
+        "raw_herm_residual_K": 0.0038323816928689134
+      },
+      "singular_K_naive_inversion_fails": {
+        "detected": true,
+        "naive_cond_K": 1.2551714556492672e+18,
+        "naive_inv_residual": 12.17817057032547,
+        "quotient_status": "FINITE_DIAGNOSTIC",
+        "nullity": 4
+      }
+    },
+    "total": 10,
+    "detected": 10,
+    "all_detected": true
+  },
+  "status": "FINITE_DIAGNOSTIC",
+  "theorem_proved": false,
+  "artifacts": {
+    "K_sha256": "9e82c4893c88eece39cf15fb38031b57ad402baf0103a077cd8f76055b0e8133",
+    "B_sha256": "f3ca821b23ac68e268c6bf008c2a21c47d39da37c2ff8157f4b1b8f304a41b7b",
+    "C_sha256": "002528c433dbf649f1f9175b670e62900e62a0279e3f8b4efb729dd1e07ea7dd"
+  }
+}

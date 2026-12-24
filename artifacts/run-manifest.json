@@ -1,0 +1,8 @@
+{
+  "schema": "gns-run-manifest-v1",
+  "files": {
+    "01_naive_computational/reports/gns_finite_diagnostic.json": "77a2edd5bf8755a96c91731ac983465232918036b6dbaadc27e36730cbb069d8",
+    "02_scro/reports/scro_audit.json": "31d3070731655f7449cf303f0a8e01fe73a68f378f38bea1df4f526745dba758",
+    "artifacts/gns_project_report.json": "29dae4bd133d640648ea45ccb165fc46f13310f355e2cfd60c5aca054cbe52db"
+  }
+}

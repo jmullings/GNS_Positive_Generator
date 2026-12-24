@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SCRO GNS finite-dimensional certificate (SPEC.md section 6.4)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "validator_version",
+    "source_commit",
+    "script_sha256",
+    "config_hash",
+    "seed",
+    "dimensions",
+    "input_hashes",
+    "environment",
+    "scope",
+    "status",
+    "theorem_proved",
+    "metrics_digest",
+    "thresholds",
+    "certificate_sha256"
+  ],
+  "properties": {
+    "schema": { "const": "scro-gns-certificate-v1" },
+    "validator_version": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "script_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "config_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "seed": { "type": "integer" },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dim_V", "rank_q", "nullity"],
+      "properties": {
+        "dim_V": { "type": "integer", "minimum": 1 },
+        "rank_q": { "type": "integer", "minimum": 1 },
+        "nullity": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "input_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["K_sha256", "B_sha256", "C_sha256"],
+      "properties": {
+        "K_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "B_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "C_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "environment": { "type": "object" },
+    "scope": { "const": "FINITE_DIMENSIONAL_ONLY" },
+    "status": { "const": "SCRO_CERTIFIED" },
+    "theorem_proved": { "const": false },
+    "metrics_digest": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "thresholds": { "type": "object" },
+    "certificate_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

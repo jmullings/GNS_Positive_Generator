@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "GNS Positive Generator — Section 3.5 proof artifacts"
+message: "If you use this repository, please cite it as below."
+type: software
+version: 0.1.0
+date-released: "2026-01-01"
+authors:
+  - name: "GNS Positive Generator contributors"
+license: MIT
+repository-code: "https://github.com/example/GNS_Positive_Generator"
+keywords:
+  - Yang-Mills
+  - GNS reconstruction
+  - positive semidefinite forms

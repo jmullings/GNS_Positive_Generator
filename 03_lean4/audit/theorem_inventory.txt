@@ -1,0 +1,69 @@
+# GNSGenerator theorem inventory (SPEC.md section 7.3)
+# Authoritative list of the 57 audited declarations of the Lean development
+# 03_lean4/GNSGenerator/*.lean (umbrella module GNSGenerator.lean), covered by
+# the 57 `#print axioms` lines in Audit.lean (lines 12-68).
+# Kernel evidence: `lake build` in 03_lean4 completed successfully with 5589
+# jobs (GNSGenerator + Audit); see audit/axioms.txt for the axiom sets.
+# Status labels reflect the formalization's layer separation:
+#   3.5-A/B/C           -> THEOREM_PROVED (kernel-verified)
+#   3.5-D1 (FiniteDim)  -> FINITE_DIMENSIONAL_PROVEN (kernel-verified; NOT 3.5-D2)
+#   3.5-D2 (InfDim)     -> NOT_ESTABLISHED (Prop specification only)
+#   3.5-F/G             -> NOT_ESTABLISHED (out of scope)
+
+GNSGenerator.GNS.Definitions | lemma im_diag_eq_zero | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma diag_eq_ofReal_re | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_zero_left | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_zero_right | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_add_left | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_add_right | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_sub_left | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_sub_right | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_smul_left | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma map_smul_right | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Definitions | lemma quad_expansion_nonneg | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.CauchySchwarz | theorem gns_cauchy_schwarz | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.CauchySchwarz | theorem gns_null_iff_orthogonal | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.CauchySchwarz | theorem gns_null_right | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.NullSpace | def nullSubspace | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | abbrev GNSQuotient | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | lemma gns_form_congr | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | def gnsQuotientPairing | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | lemma gnsQuotientPairing_mk | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | def gnsQuotientCore | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | lemma gnsQuotient_inner_mk | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | lemma gnsQuotient_norm_sq_mk | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.Quotient | abbrev GNSHilbert | 3.5-A | THEOREM_PROVED
+GNSGenerator.GNS.DominatedForm | lemma gns_dominated_diag_null | 3.5-B | THEOREM_PROVED
+GNSGenerator.GNS.DominatedForm | theorem gns_dominated_form_vanishes_right | 3.5-B | THEOREM_PROVED
+GNSGenerator.GNS.DominatedForm | theorem gns_dominated_form_vanishes_left | 3.5-B | THEOREM_PROVED
+GNSGenerator.GNS.DominatedForm | lemma gns_dominated_form_congr | 3.5-B | THEOREM_PROVED
+GNSGenerator.GNS.DominatedForm | def descendedForm | 3.5-B | THEOREM_PROVED
+GNSGenerator.GNS.DominatedForm | lemma descendedForm_mk | 3.5-B | THEOREM_PROVED
+GNSGenerator.GNS.DominatedForm | theorem gns_dominated_form_dom_quotient | 3.5-B | THEOREM_PROVED
+GNSGenerator.GNS.Completion | theorem gns_dominated_form_bounded | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | def descendedFunctional | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | lemma norm_descendedFunctional_le | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | def extendedFunctionalQuot | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | lemma extendedFunctionalQuot_coe | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | def extendedDualMapQuot | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | def extendedDualMap | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | def extendedForm | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | lemma extendedForm_coe | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.Completion | theorem extendedForm_bounded | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | lemma extendedForm_continuous | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | theorem extendedForm_herm | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | theorem extendedForm_dom | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | def rieszContraction | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | theorem rieszContraction_inner | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | theorem rieszContraction_isSelfAdjoint | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | theorem rieszContraction_norm_le_one | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.RieszOperator | theorem rieszContraction_bounds | 3.5-C | THEOREM_PROVED
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.logGenerator_isHermitian | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.logGenerator_eigenvalues_nonneg | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_eq_spectralPow | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_zero | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_add | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_isHermitian | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_contraction_eigenvalues | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.FiniteDimensionalGenerator | theorem FiniteDim.expSemigroup_strongly_continuous_zero | 3.5-D1 | FINITE_DIMENSIONAL_PROVEN
+GNSGenerator.GNS.InfiniteDimensionalGenerator | def InfDimLogGeneratorStatement | 3.5-D2 | NOT_ESTABLISHED
