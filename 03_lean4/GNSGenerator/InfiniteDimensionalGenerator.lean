@@ -8,9 +8,10 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Gate 3.5-D2: infinite-dimensional logarithmic generator specification
 
 `GNS.InfDimLogGeneratorStatement` is an exact `Prop` specification. It is
-proved by `GNS.inf_dim_log_generator_draft` in
-`GNSGenerator.InfDimLogGeneratorDraft` (status `THEOREM_PROVED`; audited in
-the `Audit` target with no `sorryAx` and no custom `axiom`).
+proved by `GNS.inf_dim_log_generator` (with `GNS.inf_dim_log_generator_draft`
+kept as the same-term alias) in `GNSGenerator.InfDimLogGeneratorDraft`
+(status `THEOREM_PROVED`; audited in the `Audit` target with no `sorryAx`
+and no custom `axiom`).
 -/
 
 namespace GNS

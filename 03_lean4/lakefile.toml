@@ -6,6 +6,14 @@ defaultTargets = ["GNSGenerator", "Audit"]
 name = "GNSGenerator"
 globs = ["GNSGenerator", "GNSGenerator.+", "Audit"]
 
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+globs = ["Solution"]
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

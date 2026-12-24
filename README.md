@@ -54,7 +54,7 @@ Every claim in this repository is governed by [`SPEC.md`](SPEC.md). Computation,
 | **3.5-B** Dominated-form descent | `THEOREM_PROVED` | Infinite-dimensional Lean 4 proof (`03_lean4/GNSGenerator/DominatedForm.lean`) |
 | **3.5-C** Extension & Riesz contraction | `THEOREM_PROVED` | Infinite-dimensional Lean 4 proof (`03_lean4/GNSGenerator/Completion.lean`, `RieszOperator.lean`) |
 | **3.5-D1** Finite-dim log generator | `FINITE_DIMENSIONAL_PROVEN` | Matrix spectral theorem & semigroup (`03_lean4/GNSGenerator/FiniteDimensionalGenerator.lean`) |
-| **3.5-D2** Infinite-dim log generator | `THEOREM_PROVED` | Statement `InfDimLogGeneratorStatement` (`03_lean4/GNSGenerator/InfiniteDimensionalGenerator.lean`); proof `inf_dim_log_generator_draft` plus `cfc` semigroup/generator lemmas (`InfDimLogGeneratorDraft.lean`, `LogGeneratorEstimates.lean`) |
+| **3.5-D2** Infinite-dim log generator | `THEOREM_PROVED` | Statement `InfDimLogGeneratorStatement` (`03_lean4/GNSGenerator/InfiniteDimensionalGenerator.lean`); proof `inf_dim_log_generator` (alias `inf_dim_log_generator_draft`) plus `cfc` semigroup/generator lemmas (`InfDimLogGeneratorDraft.lean`, `LogGeneratorEstimates.lean`) |
 | **3.5-E** Computational & SCRO audit | `SCRO_CERTIFIED` | Finite-dimensional matrix diagnostics & 8-gate SCRO audit (`01_naive_computational/`, `02_scro/`) |
 | **3.5-F** YM Euclidean time ID | `NOT_ESTABLISHED` | Physical Yang–Mills translation identification (out of scope) |
 | **3.5-G** 4D OS reconstruction | `NOT_ESTABLISHED` | Continuum Yang–Mills Osterwalder–Schrader reconstruction (out of scope) |
@@ -88,12 +88,12 @@ GNS_Positive_Generator/
 │   ├── GNSGenerator.lean                #   Umbrella export module
 │   ├── GNSGenerator/                    #   11 formalization modules (3.5-A..3.5-D2)
 │   ├── Audit.lean                       #   `#print axioms` across all promoted declarations
+│   ├── Challenge.lean                   #   Palomar statement surface (standalone, Mathlib-only, 17 `sorry`)
+│   ├── Solution.lean                    #   Thin wrapper: `public import GNSGenerator`
+│   ├── comparator.json                  #   Palomar comparator config (17 theorem names)
 │   └── audit/{axioms.txt,theorem_inventory.txt}
-├── 04_palomar/                          # Part IV — Minimal, standalone Palomar comparison package
-│   ├── Challenge.lean                   #   Formal statement surface (imports GNSGenerator)
-│   ├── Solution.lean                    #   Proof matching Challenge.lean declarations
-│   ├── comparator.json
-│   ├── formalization.yaml
+├── 04_palomar/                          # Part IV — Palomar metadata and preflight scripts
+│   ├── formalization.yaml               #   Registry metadata (schema v0.4)
 │   └── scripts/check.sh
 ├── docs/                                # Formal theorem statement, notation, claim-evidence matrix
 ├── scripts/                             # Pipeline runners, manifest/hash checks, dashboard generator
@@ -153,9 +153,9 @@ The formal proof in `03_lean4/` compiles cleanly from a pinned `lean-toolchain` 
 | `FiniteDimensionalGenerator.lean` | `3.5-D1` | `FiniteDim.logGenerator`, `expSemigroup`, `spectralPow`, `_strongly_continuous_zero` |
 | `LogGeneratorEstimates.lean` | `3.5-D2` | Scalar bounds (`exp_neg_le_quadratic`, `mul_log_sq_le`, `rpow_log_uniform_remainder`), `isPositive_of`, `spectrum_subset_Icc_of_positive` (`0 ≤ A ≤ I ⇒ σ(A) ⊆ [0,1]`) |
 | `InfiniteDimensionalGenerator.lean` | `3.5-D2` | `InfDimLogGeneratorStatement` (`Prop` specification) |
-| `InfDimLogGeneratorDraft.lean` | `3.5-D2` | `cfc_rpow_*` semigroup identities, `cfc_rpow_strongly_continuous_zero`, `rangeLogGenerator` (nonneg + symmetric), `cfc_rpow_generator_right_derivative`, and the proof `inf_dim_log_generator_draft : InfDimLogGeneratorStatement` |
+| `InfDimLogGeneratorDraft.lean` | `3.5-D2` | `cfc_rpow_*` semigroup identities, `cfc_rpow_strongly_continuous_zero`, `rangeLogGenerator` (nonneg + symmetric), `cfc_rpow_generator_right_derivative`, and the proof `inf_dim_log_generator : InfDimLogGeneratorStatement` (with `inf_dim_log_generator_draft` as alias) |
 
-*Axiom audit note:* `Audit.lean` runs `#print axioms` over 93 declarations (68-declaration base inventory at lines 12–79 plus 25 Gate 3.5-D2 queries at lines 85–109). Under Lean 4's `module` olean serialization, `#print axioms` lists `[propext, Classical.choice, Quot.sound]` together with Mathlib's own module-private `Prop` proof references (`dist_nonneg'✝` from `gnsQuotientCore` onward; `ContinuousLinearMap.uniformity_eq_seminorm✝` from `extendedDualMap` onward). The final theorem `GNS.inf_dim_log_generator_draft` depends only on `[propext, dist_nonneg'✝, Classical.choice, Quot.sound, ContinuousLinearMap.uniformity_eq_seminorm✝]` and has no `sorryAx`. These are internal Mathlib theorems, not unproved axioms or custom axioms (see `03_lean4/audit/axioms.txt`, `gate: PASS`).
+*Axiom audit note:* `Audit.lean` runs `#print axioms` over 94 declarations (68-declaration base inventory at lines 12–79 plus 25 Gate 3.5-D2 queries and the canonical alias at lines 85–112). Under Lean 4's `module` olean serialization, `#print axioms` lists `[propext, Classical.choice, Quot.sound]` together with Mathlib's own module-private `Prop` proof references (`dist_nonneg'✝` from `gnsQuotientCore` onward; `ContinuousLinearMap.uniformity_eq_seminorm✝` from `extendedDualMap` onward). The final theorem `GNS.inf_dim_log_generator` depends only on `[propext, dist_nonneg'✝, Classical.choice, Quot.sound, ContinuousLinearMap.uniformity_eq_seminorm✝]` and has no `sorryAx`. These are internal Mathlib theorems, not unproved axioms or custom axioms (see `03_lean4/audit/axioms.txt`, `gate: PASS`).
 
 ---
 
@@ -172,10 +172,10 @@ Parts I and II explore finite-dimensional witnesses ($\dim V = 10$, $\operatorna
 
 ## 6. Part IV — Palomar Package (`04_palomar/`)
 
-`04_palomar/` contains an independently buildable submission package whose `Challenge.lean`/`Solution.lean` surface imports the local `GNSGenerator` library (no Python, SCRO artifacts, or Yang–Mills claims in the comparison surface):
+The Palomar package lives inside the selected Lean project `03_lean4/`: `Challenge.lean` is a standalone, Mathlib-only statement surface (17 `sorry` theorems), `Solution.lean` is a thin wrapper that `public import`s `GNSGenerator`, and `comparator.json` names the 17 compared theorems. `04_palomar/formalization.yaml` holds the registry metadata (schema v0.4):
 
 ```bash
-cd 04_palomar && ./scripts/check.sh
+./04_palomar/scripts/check.sh
 ```
 
 Submission goes through the official Palomar submission interface (`https://submit.palomar-registry.org/`) at an immutable 40-character commit SHA. Automated registry verification checks formal equivalence of `Challenge.lean` and `Solution.lean` under Comparator; it does not constitute human peer review or establish claims beyond the formalized statement.
@@ -200,8 +200,8 @@ python3 -m pytest 01_naive_computational/tests 02_scro/tests -q
 cd 03_lean4 && lake build
 cd .. && ./scripts/verify_lean.sh   # rebuilds 03_lean4 and runs `lean Audit.lean`
 
-# 4. Run Palomar preflight & comparator check
-cd 04_palomar && ./scripts/check.sh
+# 4. Run Palomar package check (build + Challenge/Solution + axiom audit)
+./04_palomar/scripts/check.sh
 ```
 
 ---

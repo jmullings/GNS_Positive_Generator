@@ -79,7 +79,8 @@ only `propext`, `Quot.sound`, `Classical.choice` (no `sorryAx`, no custom axiom)
 #print axioms GNS.spectrum_subset_Icc_of_positive
 
 /-! Gate 3.5-D2 (`GNSGenerator.InfDimLogGeneratorDraft`), assembled by
-`GNS.inf_dim_log_generator_draft`. A successful `lake build` alone does not
+`GNS.inf_dim_log_generator` (the canonical name; `GNS.inf_dim_log_generator_draft`
+is kept as the same-term alias). A successful `lake build` alone does not
 establish the theorem: this block exposes transitive dependencies and confirms
 the absence of `sorryAx` and custom axioms. -/
 
@@ -107,4 +108,5 @@ the absence of `sorryAx` and custom axioms. -/
 #print axioms GNS.rpow_log_uniform_remainder
 #print axioms GNS.cfc_rpow_mul_right_derivative
 #print axioms GNS.cfc_rpow_generator_right_derivative
+#print axioms GNS.inf_dim_log_generator
 #print axioms GNS.inf_dim_log_generator_draft

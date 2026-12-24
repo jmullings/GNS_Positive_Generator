@@ -8,7 +8,7 @@ public import Mathlib
 Self-contained statement surface for the GNS quotient–positive contraction–
 logarithmic generator theorem.  The definitions are copied verbatim from
 `GNSGenerator` so the challenge imports only Mathlib; the 17 compared theorems
-are stated with `sorry` and proved in `Solution.lean`.
+are stated with `sorry`.
 -/
 
 open scoped ComplexOrder Matrix Topology

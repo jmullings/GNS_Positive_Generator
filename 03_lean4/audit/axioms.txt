@@ -1,5 +1,5 @@
 # Axiom audit (SPEC.md section 7.4)
-# The development is the module family 03_lean4/GNSGenerator/*.lean (93 audited
+# The development is the module family 03_lean4/GNSGenerator/*.lean (94 audited
 # declarations, see theorem_inventory.txt) with no `sorry` and no custom
 # `axiom` declarations.
 #
@@ -11,8 +11,8 @@
 #               .lake/build/lib/lean/GNSGenerator/*.olean modules
 #
 # Every declaration listed in theorem_inventory.txt is reported by
-# `#print axioms` (Audit.lean lines 12-109). Dependency sets:
-#   propext, Classical.choice, Quot.sound  (all 93 declarations)
+# `#print axioms` (Audit.lean lines 12-112). Dependency sets:
+#   propext, Classical.choice, Quot.sound  (all 94 declarations)
 #   plus dist_nonneg'✝  (declarations that go through the normed/inner-product
 #                       construction: gnsQuotientCore onward)
 #   plus ContinuousLinearMap.uniformity_eq_seminorm✝  (extendedDualMap onward)
@@ -23,11 +23,10 @@
 # not axioms and not project declarations.
 # `sorryAx` count: 0.   Project-defined axioms: none.
 #
-# Regenerate with: cd 03_lean4 && lake build && lake env lean Audit.lean
 gate: PASS
-reason: lake build completed successfully (6451 jobs); Audit.lean #print axioms covers all 93 declarations
+reason: lake build completed successfully (6451 jobs); Audit.lean #print axioms covers all 94 declarations
 custom_axioms: none
-declarations: 93
+declarations: 94
 sorry_count: 0
 mathlib_internal_constants: "dist_nonneg'✝", "ContinuousLinearMap.uniformity_eq_seminorm✝"
 
@@ -46,3 +45,246 @@ mathlib_internal_constants: "dist_nonneg'✝", "ContinuousLinearMap.uniformity_e
 #   GNS.inf_dim_log_generator               -> GNS.inf_dim_log_generator_draft
 palomar_theorem_names: gns_cauchy_schwarz, gns_null_iff_orthogonal, gns_dominated_form_vanishes_right, gns_dominated_form_bounded, rieszContraction_inner, rieszContraction_isSelfAdjoint, rieszContraction_norm_le_one, rieszContraction_bounds, inf_dim_log_generator
 palomar_status: THEOREM_PROVED
+'GNS.PSDHermitianForm.im_diag_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.diag_eq_ofReal_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_zero_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_add_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_add_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_sub_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_sub_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_smul_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.map_smul_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.PSDHermitianForm.quad_expansion_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_cauchy_schwarz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_null_iff_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_null_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.nullSubspace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.GNSQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_form_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gnsQuotientPairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gnsQuotientPairing_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gnsQuotientCore' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.gnsQuotient_inner_mk' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.gnsQuotient_norm_sq_mk' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.GNSHilbert' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.gns_dominated_diag_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_dominated_form_vanishes_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_dominated_form_vanishes_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_dominated_form_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.descendedForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.descendedForm_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.gns_dominated_form_dom_quotient' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.gns_dominated_form_bounded' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.descendedFunctional' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.norm_descendedFunctional_le' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.extendedFunctionalQuot' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.extendedFunctionalQuot_coe' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.extendedDualMapQuot' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.extendedDualMap' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.extendedForm' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.extendedForm_coe' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.extendedForm_bounded' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.extendedForm_continuous' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.extendedForm_herm' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.extendedForm_dom' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rieszContraction' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rieszContraction_inner' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rieszContraction_isSelfAdjoint' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rieszContraction_norm_le_one' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rieszContraction_bounds' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.FiniteDim.logGenerator_isHermitian' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.FiniteDim.logGenerator_eigenvalues_nonneg' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound]
+'GNS.FiniteDim.expSemigroup_eq_spectralPow' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.FiniteDim.expSemigroup_zero' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.FiniteDim.expSemigroup_add' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.FiniteDim.expSemigroup_isHermitian' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.FiniteDim.expSemigroup_contraction_eigenvalues' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound]
+'GNS.FiniteDim.expSemigroup_strongly_continuous_zero' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound]
+'GNS.InfDimLogGeneratorStatement' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.exp_one_ge_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.exp_two_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.one_sub_exp_neg_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.bound_lam_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.bound_rpow_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.conj_nonneg_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.re_inner_self' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.isPositive_of' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.one_sub_isPositive' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.spectrum_one_sub_mem' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.spectrum_subset_Icc_of_positive' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.cfc_rpow_one_eq' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.cfc_rpow_zero_eq' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rpow_add_of_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.continuousOn_rpow_spectrum' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.cfc_rpow_add_bounded' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.cfc_rpow_isSelfAdjoint' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.cfc_rpow_norm_le_one' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.cfc_rpow_comp_self' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.range_closure_eq_top_of_selfAdjoint_injective' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.dense_range_of_selfAdjoint_injective' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.norm_sub_cfc_rpow_one_add_le' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.cfc_rpow_strongly_continuous_zero' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.continuous_logNumerator' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.rangeEquiv' depends on axioms: [propext, dist_nonneg'✝, Classical.choice, Quot.sound]
+'GNS.rangeLogGenerator' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rangeLogGenerator_apply' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.logNumerator_commutes' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rangeLogGenerator_nonneg' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.rangeLogGenerator_symmetric' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.exp_neg_le_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.mul_log_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.rpow_log_uniform_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GNS.cfc_rpow_mul_right_derivative' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.cfc_rpow_generator_right_derivative' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.inf_dim_log_generator' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]
+'GNS.inf_dim_log_generator_draft' depends on axioms: [propext,
+ dist_nonneg'✝,
+ Classical.choice,
+ Quot.sound,
+ ContinuousLinearMap.uniformity_eq_seminorm✝]

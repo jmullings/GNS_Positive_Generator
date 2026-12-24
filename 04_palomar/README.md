@@ -19,16 +19,17 @@ Minimal submission package for the [Palomar Registry](https://submit.palomar-reg
 
 `04_palomar/` is structured so an automated verifier can inspect the formal statement and check the proof cleanly against a pinned Mathlib environment:
 
-- **Lean-only statement surface (Option B):** `Challenge.lean` imports only the pinned umbrella module `GNSGenerator` from `../03_lean4/` — no Python, no SCRO binaries, no external claims, no absolute paths. The 17 theorem statements are declared with `sorry` as the comparison target.
-- **Strict declaration parity:** `Solution.lean` provides matching proof terms (`*_sol`) delegating to the kernel-checked modules in `../03_lean4/GNSGenerator/`.
-- **Reproducible & self-contained metadata:** No absolute paths, no network access during verification, and no unpinned dependencies. The Lean toolchain and Mathlib revision are pinned in `../03_lean4/lean-toolchain`, `../03_lean4/lakefile.toml`, and `../03_lean4/lake-manifest.json`.
+- **Standalone statement surface:** `03_lean4/Challenge.lean` is a self-contained, Mathlib-only module — no Python, no SCRO binaries, no external claims, no absolute paths, and no import of project-local code. The 17 theorem statements are declared with `sorry` as the comparison target; the definitions they use are copied verbatim from the `GNSGenerator` modules.
+- **Thin solution wrapper:** `03_lean4/Solution.lean` is `module` + `public import GNSGenerator`, exposing the kernel-checked proofs of exactly those 17 statements.
+- **Comparator configuration:** `03_lean4/comparator.json` names `Challenge` / `Solution` and the 17 theorem names, with permitted axioms `propext`, `Quot.sound`, `Classical.choice`.
+- **Reproducible & self-contained metadata:** No absolute paths, no network access during verification, and no unpinned dependencies. The Lean toolchain and Mathlib revision are pinned in `../03_lean4/lean-toolchain` and `../03_lean4/lake-manifest.json` (manifest pin `7676f2d695a1d678c07961ef96dcc9ed426f69b4`).
 - **Clean separation from diagnostics:** Parts I (`01_naive_computational/`) and II (`02_scro/`) are excluded from the Palomar comparison surface.
 
 ---
 
 ## 2. Formal Coverage & Status Summary
 
-Verified: `cd 03_lean4 && lake build` → `Build completed successfully (6451 jobs).` (targets `GNSGenerator` + `Audit`); `lake env lean Audit.lean` → 93 `#print axioms` declarations, no `sorryAx`, no project-defined axiom (only `propext`, `Classical.choice`, `Quot.sound` plus the two Mathlib `module`-private `Prop` proof references noted in §5). `scripts/check.sh` was re-run after adding Gate 3.5-D1: the `03_lean4` build and `Audit.lean` pass and `Solution.lean` typechecks, but `Challenge.lean` currently fails to typecheck because it imports `GNSGenerator`, which already declares the same 17 theorem names (pre-existing Option B import issue; see `TODO.md` §2.1).
+Verified: `cd 03_lean4 && lake build` → `Build completed successfully (6451 jobs).` (default targets `GNSGenerator` + `Audit`); `lake build Challenge Solution` → `Build completed successfully (18486 jobs)`, with only the 17 expected `sorry` warnings in `Challenge.lean`; `lake env lean Audit.lean` → 94 `#print axioms` declarations, no `sorryAx`, no project-defined axiom (only `propext`, `Classical.choice`, `Quot.sound` plus the two Mathlib `module`-private `Prop` proof references noted in §5).
 
 | Gate / Claim | Status | Formalization Module (`../03_lean4/GNSGenerator/`) | Included in Palomar Surface |
 |---|---|---|---|
@@ -36,7 +37,7 @@ Verified: `cd 03_lean4 && lake build` → `Build completed successfully (6451 jo
 | **3.5-B** Dominated-form descent | `THEOREM_PROVED` | `DominatedForm.lean` | Yes |
 | **3.5-C** Bounded extension & Riesz contraction (`0 ≤ A ≤ I`) | `THEOREM_PROVED` | `Completion.lean`, `RieszOperator.lean` | Yes |
 | **3.5-D1** Finite-dim log generator & semigroup | `FINITE_DIMENSIONAL_PROVEN` | `FiniteDimensionalGenerator.lean` | Yes |
-| **3.5-D2** Infinite-dim log generator & semigroup | `THEOREM_PROVED` | `InfiniteDimensionalGenerator.lean` (statement `GNS.InfDimLogGeneratorStatement`) + `InfDimLogGeneratorDraft.lean` (proof `GNS.inf_dim_log_generator_draft`) | Yes |
+| **3.5-D2** Infinite-dim log generator & semigroup | `THEOREM_PROVED` | `InfiniteDimensionalGenerator.lean` (statement `GNS.InfDimLogGeneratorStatement`) + `InfDimLogGeneratorDraft.lean` (proof `GNS.inf_dim_log_generator`, alias `inf_dim_log_generator_draft`) | Yes |
 | **3.5-E** Finite diagnostics & SCRO audit | `SCRO_CERTIFIED` | *(Parts I & II — outside Lean package)* | No (excluded) |
 | **3.5-F** YM Euclidean time identification | `NOT_ESTABLISHED` | *(out of scope)* | No |
 | **3.5-G** 4D OS reconstruction | `NOT_ESTABLISHED` | *(out of scope)* | No |
@@ -50,16 +51,17 @@ Verified: `cd 03_lean4 && lake build` → `Build completed successfully (6451 jo
 04_palomar/
 ├── README.md              # This document
 ├── TODO.md                # Completion checklist (Phases 0-4 done; Phase 5 submission left to the maintainer)
-├── LICENSE                # Package licence
 ├── NOTICE                 # Attribution notices
-├── Challenge.lean         # Formal theorem statements; imports `GNSGenerator`; 17 `sorry` spec targets
-├── Solution.lean          # Proof terms (`*_sol`) delegating to kernel-checked `GNS.*` modules
-├── comparator.json        # Comparator configuration matching Challenge and Solution declarations
-├── formalization.yaml     # Registry metadata, scope boundaries, and provenance fields
+├── formalization.yaml     # Registry metadata (schema v0.4)
 └── scripts/
     └── check.sh           # Shell-only preflight: static checks; with `lake`: `lake build` in ../03_lean4,
-                           # typechecks Challenge.lean + Solution.lean, runs Audit.lean;
+                           # `lake build Challenge Solution`, and Audit.lean;
                            # exits NOT_RUN if lake is absent
+
+03_lean4/
+├── Challenge.lean         # Standalone Mathlib-only statement surface; 17 `sorry` spec targets
+├── Solution.lean          # Thin wrapper: `public import GNSGenerator`
+└── comparator.json        # Comparator configuration naming the 17 compared theorems
 ```
 
 ---
@@ -83,7 +85,7 @@ Given a complex vector space $V$ and Hermitian positive semidefinite sesquilinea
 
 ### 4.2 Infinite-Dimensional Logarithmic Generator & Semigroup (Gate 3.5-D2)
 
-For a self-adjoint contraction $A \in \mathcal{B}(\mathcal{H})$ satisfying $0 \le A \le I$ (hence $\sigma_{\mathbb{R}}(A) \subseteq [0, 1]$) and the **explicit injectivity hypothesis** $\ker A = \{0\}$ on the completed Hilbert space $\mathcal{H}$ (`LinearMap.ker A.toLinearMap = ⊥`), `InfDimLogGeneratorDraft.lean` proves `GNS.inf_dim_log_generator_draft : InfDimLogGeneratorStatement` (the statement is defined in `InfiniteDimensionalGenerator.lean`) via the continuous functional calculus ($\operatorname{cfc}$).
+For a self-adjoint contraction $A \in \mathcal{B}(\mathcal{H})$ satisfying $0 \le A \le I$ (hence $\sigma_{\mathbb{R}}(A) \subseteq [0, 1]$) and the **explicit injectivity hypothesis** $\ker A = \{0\}$ on the completed Hilbert space $\mathcal{H}$ (`LinearMap.ker A.toLinearMap = ⊥`), `InfDimLogGeneratorDraft.lean` proves `GNS.inf_dim_log_generator : InfDimLogGeneratorStatement` (statement defined in `InfiniteDimensionalGenerator.lean`; `inf_dim_log_generator_draft` kept as same-term alias) via the continuous functional calculus ($\operatorname{cfc}$).
 
 *(Strict positivity of $b$ on $V/\mathcal{N}_q$ alone does not imply $\ker A = \{0\}$ on the completion $\mathcal{H}$ in infinite dimensions; see the finite-to-infinite counterexample in `../01_naive_computational/`.)*
 
@@ -105,7 +107,7 @@ where $K := \operatorname{cfc}(g, A) \in \mathcal{B}(\mathcal{H})$ for $g(\lambd
 | 8 | $\forall x \in \mathcal{H},\; \lim_{t \downarrow 0} \|S(t)x - x\| = 0$ | $\sup_{[0,1]}(\lambda - \lambda^{1+t}) = t(1+t)^{-(1+t)/t} \le t/e$ yields $\|S(t)Ay - Ay\| \le \frac{t}{e}\|y\|$; extended via $\varepsilon/3$ density and $\|S(t)\|_{\mathrm{op}} \le 1$ |
 | 9 | $\forall x \in D,\; \lim_{t \downarrow 0} \left\|\frac{x - S(t)x}{t} - H_{\mathrm{gen}} x\right\| = 0$ | From $0 \le e^{-u} - (1-u) \le u^2/2$ ($u = -t\ln\lambda$) and $\sup_{[0,1]}\lambda(\ln\lambda)^2 = 4/e^2$, $\left\|\frac{S(t)A - A}{t} + K\right\|_{\mathrm{op}} \le \frac{2}{e^2} t \to 0$ |
 
-*(Note: When matching `Challenge.lean` and `Solution.lean` for Gate 3.5-D2, keep the `InfDimLogGeneratorStatement` signature in `Challenge.lean` definitionally identical to `../03_lean4/GNSGenerator/InfiniteDimensionalGenerator.lean` (the `Solution.lean` term `inf_dim_log_generator_sol` delegates to `GNS.inf_dim_log_generator_draft`), and note the generator sign convention $\frac{x - S(t)x}{t} \to H_{\mathrm{gen}} x$, equivalently $\frac{S(t)x - x}{t} \to -H_{\mathrm{gen}} x$. Note also that $(A^t)_{t \ge 0}$ is a contraction semigroup for $t \ge 0$, not in general a unitary group.)*
+*(Note: When matching `Challenge.lean` and `Solution.lean` for Gate 3.5-D2, keep the `InfDimLogGeneratorStatement` signature in `Challenge.lean` definitionally identical to `../03_lean4/GNSGenerator/InfiniteDimensionalGenerator.lean` (`../03_lean4/Solution.lean` now re-exports `GNS.inf_dim_log_generator` under the exact `Challenge.lean` name, with no `_sol` suffix), and note the generator sign convention $\frac{x - S(t)x}{t} \to H_{\mathrm{gen}} x$, equivalently $\frac{S(t)x - x}{t} \to -H_{\mathrm{gen}} x$. Note also that $(A^t)_{t \ge 0}$ is a contraction semigroup for $t \ge 0$, not in general a unitary group.)*
 
 ### 4.3 Finite-Dimensional Logarithmic Generator & Semigroup (Gate 3.5-D1)
 
@@ -132,22 +134,22 @@ Gate 3.5-D1 is the finite-dimensional specialization (`FINITE_DIMENSIONAL_PROVEN
 - **Mathlib pin:** Exact revision locked in `../03_lean4/lakefile.toml` and `../03_lean4/lake-manifest.json`.
 - **Lean 4.38 `module` system:** Modules in `../03_lean4/` use `public import` and `@[expose] public section`.
 - **Zero `sorry` in proofs:** `Solution.lean` and all modules under `../03_lean4/GNSGenerator/` contain **no `sorry`**, **no `sorryAx`**, **no project-defined axioms**, and **no `native_decide` / `Lean.ofReduceBool`**. (`Challenge.lean` intentionally uses `sorry` because it is the statement-only comparison target.)
-- **Standard axioms:** `#print axioms` in `../03_lean4/Audit.lean` (93 declarations, lines 12–109) reports only the standard Lean axioms `[propext, Classical.choice, Quot.sound]`, plus exactly two Mathlib `module`-private `Prop` proof references: `dist_nonneg'✝` (from `gnsQuotientCore` onward) and `ContinuousLinearMap.uniformity_eq_seminorm✝` (from `extendedDualMap` onward). The final theorem `GNS.inf_dim_log_generator_draft` has footprint `[propext, dist_nonneg'✝, Classical.choice, Quot.sound, ContinuousLinearMap.uniformity_eq_seminorm✝]`. Both are internal Mathlib theorems serialized under Lean 4.38's `module` system, not unproved axioms.
+- **Standard axioms:** `#print axioms` in `../03_lean4/Audit.lean` (94 declarations, lines 12–112) reports only the standard Lean axioms `[propext, Classical.choice, Quot.sound]`, plus exactly two Mathlib `module`-private `Prop` proof references: `dist_nonneg'✝` (from `gnsQuotientCore` onward) and `ContinuousLinearMap.uniformity_eq_seminorm✝` (from `extendedDualMap` onward). The final theorem `GNS.inf_dim_log_generator` has footprint `[propext, dist_nonneg'✝, Classical.choice, Quot.sound, ContinuousLinearMap.uniformity_eq_seminorm✝]`. Both are internal Mathlib theorems serialized under Lean 4.38's `module` system, not unproved axioms.
 
 ---
 
 ## 6. Verification & Preflight Commands
 
-Run the local package check from `04_palomar/`:
+Run the local package check from the repository root:
 
 ```bash
-cd 04_palomar && ./scripts/check.sh
+./04_palomar/scripts/check.sh
 ```
 
-`./scripts/check.sh` runs shell-only static checks (required files, no `sorry`/`admit`/`axiom`/`native_decide` in `Solution.lean`, `Challenge.lean` imports only `GNSGenerator`, no absolute paths, `expected_status` agreement between `comparator.json` and `formalization.yaml`). When `lake` is available it also runs `lake build` in `../03_lean4`, typechecks `Challenge.lean` and `Solution.lean` with `lake env lean`, and runs `Audit.lean`; if `lake` is absent it prints `NOT_RUN` and exits `0`. To run the full Lean build and axiom audit directly:
+`./04_palomar/scripts/check.sh` runs shell-only static checks (required files, no `sorry`/`admit`/`axiom`/`native_decide` in `Solution.lean`, `Challenge.lean` imports only Mathlib, no absolute paths, exactly one root licence file). When `lake` is available it also runs `lake build` and `lake build Challenge Solution` in `03_lean4`, then `lake env lean Audit.lean`; if `lake` is absent it prints `NOT_RUN` and exits `0`. To run the full Lean build and axiom audit directly:
 
 ```bash
-cd ../03_lean4
+cd 03_lean4
 lake build
 lake env lean Audit.lean
 ```
@@ -163,7 +165,7 @@ And from the repository root, the project Lean verification script can also be e
 ## 7. Palomar Submission Protocol
 
 1. Ensure `../03_lean4` builds cleanly (`lake build`), `Audit.lean` shows no `sorryAx` or custom axioms, and `04_palomar/scripts/check.sh` passes.
-2. Confirm `Challenge.lean` imports only `GNSGenerator` and every declaration in `comparator.json` (17 names) matches between `Challenge.lean` and `Solution.lean` (`*_sol` with identical types; Gate 3.5-D2 stated as `inf_dim_log_generator : InfDimLogGeneratorStatement`; Gate 3.5-D1 stated as the 8 `GNS.FiniteDim.*` theorems).
+2. Confirm `03_lean4/Challenge.lean` imports only Mathlib and every declaration in `comparator.json` (17 names) matches between `Challenge.lean` and `Solution.lean` (Gate 3.5-D2 stated as `inf_dim_log_generator : InfDimLogGeneratorStatement`; Gate 3.5-D1 stated as the 8 `GNS.FiniteDim.*` theorems).
 3. Verify `formalization.yaml` matches the committed repository layout, scope boundaries, and toolchain pin.
 4. Commit and push to a clean branch/tag and submit the repository URL at the **immutable 40-character commit SHA** via the official Palomar submission interface:
    - `https://submit.palomar-registry.org/`

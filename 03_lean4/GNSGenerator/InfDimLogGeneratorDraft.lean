@@ -689,6 +689,13 @@ theorem inf_dim_log_generator_draft :
     rw [smul_sub, smul_sub]
     abel
 
+/-! ## 13. Canonical theorem name -/
+
+/-- Canonical Palomar theorem name for Gate 3.5-D2: the proof of
+`InfDimLogGeneratorStatement` (same term as `inf_dim_log_generator_draft`). -/
+theorem inf_dim_log_generator : InfDimLogGeneratorStatement :=
+  inf_dim_log_generator_draft
+
 end
 
 end GNS

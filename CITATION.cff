@@ -7,7 +7,7 @@ date-released: "2026-01-01"
 authors:
   - name: "GNS Positive Generator contributors"
 license: MIT
-repository-code: "https://github.com/example/GNS_Positive_Generator"
+repository-code: "https://github.com/jmullings/GNS_Positive_Generator"
 keywords:
   - Yang-Mills
   - GNS reconstruction

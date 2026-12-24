@@ -1,0 +1,1316 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,xcolor,longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\NNq}{\mathcal{N}_q}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\cfc}{\operatorname{cfc}}
+\newcommand{\spec}{\sigma}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\stProved}{\textcolor{green!45!black}{\textsc{THEOREM\_PROVED}}}
+\newcommand{\stFinDim}{\textcolor{olive!80!black}{\textsc{FIN\_DIM\_PROVEN}}}
+\newcommand{\stCert}{\textcolor{teal!70!black}{\textsc{SCRO\_CERTIFIED}}}
+\newcommand{\stDiag}{\textcolor{lime!55!black}{\textsc{FINITE\_DIAGNOSTIC}}}
+\newcommand{\stNot}{\textcolor{violet!75!black}{\textsc{NOT\_ESTABLISHED}}}
+\newcommand{\stNA}{\textcolor{gray!70!black}{\textsc{N/A}}}
+\newcommand{\cellProved}{\textcolor{green!45!black}{\footnotesize\textsc{proven}}}
+\newcommand{\cellFinDim}{\textcolor{olive!80!black}{\footnotesize\shortstack{\textsc{fin-dim}\\\textsc{proven}}}}
+\newcommand{\cellCert}{\textcolor{teal!70!black}{\footnotesize\textsc{certified}}}
+\newcommand{\cellDiag}{\textcolor{lime!55!black}{\footnotesize\textsc{diagnostic}}}
+\newcommand{\cellNot}{\textcolor{violet!75!black}{\footnotesize\shortstack{\textsc{not}\\\textsc{estab.}}}}
+\newcommand{\cellNA}{\textcolor{gray!70!black}{\footnotesize\textsc{n/a}}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent\begingroup\raggedright\textbf{\textcolor{blue!50!black}{Lean~4:}}~{\small #1}\par\endgroup\smallskip}
+
+\title{\textbf{An Infinite-Dimensional GNS Construction of Positive Contractions}\\[6pt]
+\large\emph{Lean~4/Mathlib Formalization and Supplementary Computational Audit\\
+(Clay Yang--Mills Mass Gap Proof-Path Section, No Mass Gap Claimed)}}
+
+\author{Jason A.\ Mullings, BSc\\[2pt]
+\small\textit{Independent Researcher --- BetaPrecision Computational Verification Project}\\
+\small\url{https://github.com/jmullings/GNS_Positive_Generator}}
+
+\date{December 2026 }
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+We present a constructive and formally verified development of a GNS-type
+Hilbert-space reconstruction~\cite{GelfandNaimark1943,Segal1947} connecting
+positive semidefinite sesquilinear forms, dominated forms, positive
+contractions, and strongly continuous contraction semigroups within the
+Hilbert-space spectral framework initiated by von Neumann~\cite{vonNeumann1929,vonNeumann1932}.
+
+Starting from a complex vector space $V$ equipped with a positive semidefinite
+Hermitian form $q:V\times V\to\CC$ (conjugate-linear in the first slot,
+linear in the second), we characterize its null space $\NNq$, construct the
+quotient inner-product space $\HH_0=V/\NNq$, and form its Hilbert-space
+completion $\HH=\overline{V/\NNq}$. A second positive semidefinite Hermitian
+form $b$ dominated by $q$ ($0\le b(v,v)\le q(v,v)$) descends to $\HH_0$,
+extends uniquely by continuity to a bounded Hermitian form $\widehat b$ on
+$\HH$, and admits a unique Riesz representative $A\in\BB(\HH)$ satisfying
+$A=A^*$, $0\le A\le I$, and $\norm{A}_{\mathrm{op}}\le 1$.
+
+The principal result concerns the infinite-dimensional logarithmic generator
+without requiring a spectral gap away from zero. Under the explicit hypothesis
+that $A$ is injective on the completed Hilbert space $\HH$ ($\ker A=\{0\}$)---a
+condition we show by counterexample does \emph{not} follow from strict
+positivity of $b$ on $V/\NNq$ alone---we construct via continuous functional
+calculus the semigroup $S(t)=\cfc(r\mapsto r^t,A)$ ($t\ge 0$), establish its
+semigroup law, self-adjoint contractivity, recovery $S(1)=A$, and strong
+continuity at $t=0$, and define a linear, nonnegative, \emph{symmetric}
+logarithmic generator $H_D(Ay)=\cfc(r\mapsto -r\ln r,A)\,y$ on the dense
+domain $D=\ran(A)\subseteq\HH$. Using the uniform scalar remainder estimate
+$0\le(r^{1+t}-r)/t-r\ln r\le 2t/e^2$ ($0\le r\le 1$, $t>0$), we prove the
+operator-norm derivative $\norm{S(t)\circ A-A+tK}_{\mathrm{op}}\le 2t^2/e^2$
+and deduce the right-derivative identity
+$\lim_{t\downarrow 0}\norm{(x-S(t)x)/t-H_Dx}_{\HH}=0$ for every $x\in D$.
+Because $0$ may lie in $\spec_{\RR}(A)$, $H_D$ may be unbounded; the
+formalized theorem establishes symmetry and nonnegativity on $D=\ran(A)$ and
+does \emph{not} claim self-adjointness or essential self-adjointness of $H_D$
+on all of $\HH$, nor equality of $D$ with the full domain of the spectral
+operator $-\log A$.
+
+The mathematical development is formalized in Lean~4
+(\texttt{v4.38.0-rc2}, Mathlib commit
+\texttt{7676f2d695a1d678\allowbreak c07961ef96dcc9ed\allowbreak 426f69b4})
+across eleven modules in \texttt{03\_lean4/GNSGenerator/}
+(\texttt{lake build}: 6\,451 jobs; \texttt{Audit.lean}: 94
+\texttt{\#print axioms} queries; zero \texttt{sorryAx}, zero custom axioms,
+only standard Lean axioms plus two Mathlib \texttt{module}-private
+\texttt{Prop} proof references). Supplementary finite-dimensional diagnostics,
+an independent eight-gate SCRO audit (\texttt{theorem\_proved=false}), and a
+17-declaration Palomar packaging layer are documented separately and
+explicitly distinguished from the formal proof.
+
+This result establishes an abstract functional-analytic construction. It does
+\emph{not} establish reflection positivity for four-dimensional Yang--Mills
+theory, identify $S(t)$ with physical Yang--Mills Euclidean time
+translations, prove a continuum spectral gap, or solve the Clay Millennium
+Yang--Mills existence and mass-gap problem
+(\texttt{clay\_mass\_gap\_claimed = false}).
+\end{abstract}
+
+\vspace{4pt}
+\noindent\textbf{Central operator chain and key estimate.}
+\begin{equation}\label{eq:core}
+\boxed{\small
+\begin{aligned}
+&0\le b(v,v)\le q(v,v)
+ \;\longrightarrow\;
+ \HH=\overline{V/\NNq}
+ \;\longrightarrow\;
+ \ip{Ax}{y}_{\HH}=\widehat b(x,y),\quad A=A^*,\;\;0\le A\le I,\\[4pt]
+&\ker A=\{0\}\text{ on }\HH
+ \;\Longrightarrow\;
+ S(t)=\cfc(r\mapsto r^t,A)\;\;(t\ge 0),\quad
+ D=\ran(A)\text{ dense},\\[4pt]
+&K=\cfc(r\mapsto -r\ln r,A),\qquad
+ H_D(Ay)=Ky\;\;(y\in\HH),\\[4pt]
+&0\le\frac{r^{1+t}-r}{t}-r\ln r\le\frac{2t}{e^2}
+ \;\;(r\in[0,1],\,t>0)
+ \;\Longrightarrow\;
+ \norm{S(t)\circ A-A+tK}_{\mathrm{op}}\le\frac{2t^2}{e^2},\\[4pt]
+&\lim_{t\downarrow 0}\norm{S(t)x-x}_{\HH}=0\;\;(\forall x\in\HH),
+ \qquad
+ \lim_{t\downarrow 0}\norm{\frac{x-S(t)x}{t}-H_Dx}_{\HH}=0\;\;(\forall x\in D).
+\end{aligned}}
+\end{equation}
+
+\tableofcontents
+
+%==============================================================================
+\section{Introduction}\label{sec:intro}
+%==============================================================================
+
+Passing from a positive semidefinite sesquilinear pairing to a Hilbert space,
+a bounded positive contraction, and a logarithmic semigroup generator is a
+foundational construction in functional analysis and constructive quantum
+field theory~\cite{OS1973,ReedSimon1,Schmudgen2012}. Its algebraic and
+Hilbert-space foundations trace directly to the Gelfand--Naimark--Segal (GNS)
+construction of Israel Gelfand, Mark Naimark, and Irving
+E.~Segal~\cite{GelfandNaimark1943,Segal1947}, together with John
+von~Neumann's spectral theory of self-adjoint operators on Hilbert
+space~\cite{vonNeumann1929,vonNeumann1932}. (Biographical and archival
+records are available via the MacTutor History of Mathematics Archive,
+Math-Net.Ru, ScienceDirect, and the Institute for Advanced
+Study~\cite{ArchivalBiogs}.)
+
+Although the broad outline is classical, formalizing the construction
+end-to-end forces every implicit hypothesis into the open: rank deficiency of
+the Gram form $q$ forbids naive matrix inversion; boundedness of the descended
+form $b$ must be proved \emph{before} applying the Riesz representation
+theorem; and in infinite dimensions, strict positivity of $b$ on a pre-Hilbert
+quotient $V/\NNq$ does \emph{not} prevent zero from entering the kernel of the
+induced operator $A$ on the completion $\HH$.
+
+\subsection{Central Narrative: No Spectral Gap Required}
+The mathematical centrepiece of this paper is the infinite-dimensional
+logarithmic generator construction (Gate~3.5-D2) under the weak spectral
+condition $0\le A\le I$ and injectivity $\ker A=\{0\}$ on $\HH$.
+\textbf{No spectral gap away from zero is assumed}: $A$ need not satisfy
+$A\ge\varepsilon I$ for any $\varepsilon>0$, so $0$ may lie in the spectrum
+$\spec_{\RR}(A)$ and the logarithm $-\log A$ can be unbounded. Rather than
+attempting to construct a bounded logarithm on all of $\HH$, we work on the
+dense range $D=\ran(A)$ using the continuous functional calculus ($\cfc$).
+Five technical steps drive the proof:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item self-adjointness and injectivity of $A$ on $\HH$ imply both that
+  $D=\ran(A)$ is dense in $\HH$ and that $A:\HH\to D$ is an algebraic
+  bijection;
+  \item $r\mapsto r^t$ ($t\ge 0$) is continuous on $\spec_{\RR}(A)\subseteq[0,1]$
+  and yields a self-adjoint contraction semigroup $S(t)=\cfc(r\mapsto r^t,A)$
+  with $S(0)=I$ and $S(1)=A$;
+  \item the function $g(r)=-r\ln r$, continuously extended by $g(0)=0$,
+  produces a bounded operator $K=\cfc(g,A)$ commuting with $A$, defining a
+  nonnegative symmetric operator $H_D(Ay)=Ky$ on $D$;
+  \item the sharp scalar bound $0\le r-r^{t+1}\le t/e$ controls
+  $\norm{A-S(t)\circ A}_{\mathrm{op}}$, extending via an $\varepsilon/3$
+  density argument to strong continuity of $S(t)$ on all of $\HH$; and
+  \item the uniform second-order scalar remainder estimate
+  \[
+    0 \le \frac{r^{1+t}-r}{t} - r\ln r \le \frac{2t}{e^2}
+    \qquad (0\le r\le 1,\quad t>0)
+  \]
+  (Lemma~\ref{lem:remainder}) bridges the scalar logarithm and the
+  operator-norm right derivative of $t\mapsto S(t)\circ A$ at $t=0$,
+  establishing the generator identity on $D=\ran(A)$.
+\end{enumerate}
+
+\subsection{Contributions and Scope}
+This manuscript separates proof, formal verification, and numerical audit:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Sections~\ref{sec:prelim}--\ref{sec:generator}:} complete
+  mathematical proofs of Gates \textbf{3.5-A}, \textbf{3.5-B}, \textbf{3.5-C},
+  the finite-dimensional benchmark \textbf{3.5-D1}, and the
+  infinite-dimensional dense-domain logarithmic generator theorem
+  \textbf{3.5-D2}, together with the $\ell^2(\NN)$ completion counterexample.
+  \item \textbf{Section~\ref{sec:lean}:} exact alignment with the Lean~4 /
+  Mathlib formalization (\texttt{03\_lean4/}, 11 modules, 6\,451 build jobs,
+  94 \texttt{\#print axioms} queries, zero \texttt{sorryAx}, zero custom
+  axioms) and the \texttt{04\_palomar/} package (17 declarations).
+  \item \textbf{Section~\ref{sec:scope}:} precise statement of what is and
+  is not formalized---in particular distinguishing symmetry on $D=\ran(A)$
+  from self-adjointness of an unbounded operator on $\HH$---plus concrete
+  repository-hygiene findings.
+  \item \textbf{Appendix~\ref{app:comp}:} supplementary finite-dimensional
+  diagnostics (11 checks, 10 negative controls, 200-decade scale equivariance)
+  and the independent eight-gate SCRO audit~\cite{Mullings2026SCRO}, which
+  always carries \texttt{theorem\_proved = false}.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Claim / Gate} &
+  \shortstack{\textbf{Part I}\\\textbf{(naive)}} &
+  \shortstack{\textbf{Part II}\\\textbf{(SCRO)}} &
+  \shortstack{\textbf{Part III}\\\textbf{(Lean~4)}} &
+  \shortstack{\textbf{Part IV}\\\textbf{(Palomar)}}\\
+\midrule
+3.5-A Cauchy--Schwarz / quotient & \cellDiag & \cellCert & \cellProved & \cellProved\\
+3.5-B Dominated-form descent & \cellDiag & \cellCert & \cellProved & \cellProved\\
+3.5-C Extension \& Riesz contraction & \cellDiag & \cellCert & \cellProved & \cellProved\\
+3.5-D1 Log generator (fin.\ dim.) & \cellDiag & \cellCert & \cellFinDim & \cellFinDim\\
+3.5-D2 Log generator (inf.\ dim.) & \cellDiag & \cellCert & \cellProved & \cellProved\\
+3.5-E SCRO audit certificate & \cellDiag & \cellCert & \cellNA & \cellNA\\
+3.5-F YM Euclidean time ID & \cellNot & \cellNot & \cellNot & \cellNot\\
+3.5-G 4D OS reconstruction & \cellNot & \cellNot & \cellNot & \cellNot\\
+\bottomrule
+\end{tabular}
+\caption{Claim $\times$ verification-layer matrix. Normative \texttt{SPEC.md}
+status tokens: \textsc{diagnostic} = \texttt{FINITE\_DIAGNOSTIC};
+\textsc{certified} = \texttt{SCRO\_CERTIFIED};
+\textsc{proven} = \texttt{THEOREM\_PROVED};
+\textsc{fin-dim proven} = \texttt{FINITE\_DIMENSIONAL\_PROVEN};
+\textsc{not estab.} = \texttt{NOT\_ESTABLISHED}. Row~3.5-E is a
+finite-dimensional software/numerical audit (\texttt{theorem\_proved=false}),
+hence \textsc{n/a} in Lean~4 and Palomar by design rather than an unproved
+theorem. Automated Lean or Comparator checks do not constitute human peer
+review. Overall Yang--Mills boundary: \texttt{clay\_mass\_gap\_claimed = false}.}
+\label{tab:status}
+\end{table}
+
+\noindent\textbf{Explicit non-claims.} This paper does \emph{not} prove
+reflection positivity for 4D Yang--Mills theory, construct the physical
+Yang--Mills Hilbert space or continuum Schwinger functions, identify $A$ or
+$S(t)$ with physical Euclidean time translations, prove nontriviality or a
+uniform continuum spectral gap for 4D Yang--Mills, or solve the Clay
+Millennium Yang--Mills existence and mass-gap problem.
+
+%==============================================================================
+\section{Preliminaries}\label{sec:prelim}
+%==============================================================================
+
+Following Mathlib's \lean{inner ℂ x y} convention, every sesquilinear form
+$q:V\times V\to\CC$ on a complex vector space $V$ is \textbf{conjugate-linear
+in the first argument and linear in the second argument}:
+\[
+  q(\alpha v_1+\beta v_2,\,w) = \overline{\alpha}\,q(v_1,w) + \overline{\beta}\,q(v_2,w),
+  \qquad
+  q(v,\,\alpha w_1+\beta w_2) = \alpha\,q(v,w_1) + \beta\,q(v,w_2).
+\]
+For a complex Hilbert space $\HH$, $\BB(\HH)$ denotes the $C^*$-algebra of
+bounded $\CC$-linear operators on $\HH$ equipped with the operator norm
+$\norm{\cdot}_{\mathrm{op}}$ and adjoint $T\mapsto T^*$ satisfying
+$\ip{Tx}{y}_{\HH}=\ip{x}{T^*y}_{\HH}$.
+
+\begin{definition}[Positive semidefinite Hermitian form]\label{def:psdform}
+Let $V$ be a complex vector space. A \emph{PSD Hermitian form} on $V$ is a map
+$q:V\times V\to\CC$ such that for all $v,w,w_1,w_2\in V$ and $\alpha\in\CC$:
+\begin{enumerate}[label=(F\arabic*),leftmargin=2.4em,itemsep=1pt]
+  \item $q(v,w_1+w_2)=q(v,w_1)+q(v,w_2)$ and $q(v,\alpha w)=\alpha\,q(v,w)$;
+  \item $q(v,w)=\overline{q(w,v)}$ (Hermitian symmetry);
+  \item $0\le\operatorname{Re} q(v,v)$ (positive semidefiniteness).
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Algebraic identities and quadratic expansion]\label{lem:basicform}
+For any PSD Hermitian form $q$ on $V$, all $v,v_1,v_2,w\in V$, and all
+$\alpha\in\CC$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\operatorname{Im} q(v,v)=0$, so $q(v,v)=\operatorname{Re} q(v,v)\in[0,\infty)$;
+  \item $q(0,w)=q(v,0)=0$;
+  \item $q$ is additive and conjugate-homogeneous in its first slot, and
+  preserves subtraction in both slots;
+  \item for all $t\in\RR$ and $\theta\in\CC$ with $\lvert\theta\rvert=1$,
+  \[
+    0 \le \operatorname{Re} q(v+t\theta w,\,v+t\theta w)
+    = \operatorname{Re} q(v,v) + 2t\,\operatorname{Re}\bigl(\theta\,q(v,w)\bigr)
+      + t^2\,\operatorname{Re} q(w,w).
+  \]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By (F2), $q(v,v)=\overline{q(v,v)}$, so $\operatorname{Im} q(v,v)=0$ and
+$q(v,v)=\operatorname{Re} q(v,v)\ge 0$ by (F3). (b)--(c) follow directly from
+(F1) and (F2). (d) Expand by (F1)--(F3) and apply
+$\overline{\theta}\,q(w,v)+\theta\,q(v,w)=2\operatorname{Re}(\theta\,q(v,w))$.
+\end{proof}
+\leannote{\lean{PSDHermitianForm}, \lean{im_diag_eq_zero},
+\lean{diag_eq_ofReal_re}, \lean{map_zero_left/right},
+\lean{map_add_left/right}, \lean{map_sub_left/right},
+\lean{map_smul_left/right}, and \lean{quad_expansion_nonneg}
+(\lean{Definitions.lean}). \stProved.}
+
+%==============================================================================
+\section{GNS Quotient Construction (Gate~3.5-A)}\label{sec:quotient}
+%==============================================================================
+
+The quotient-and-completion procedure below is the classical core of the
+Gelfand--Naimark--Segal construction~\cite{GelfandNaimark1943,Segal1947},
+specialized to a PSD Hermitian form rather than a positive linear functional
+on a $*$-algebra.
+
+\begin{theorem}[Generalized Cauchy--Schwarz and null equivalence]\label{thm:cs}
+Let $q$ be a PSD Hermitian form on $V$. For all $v,w\in V$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\norm{q(v,w)}^2 \le \operatorname{Re} q(v,v)\,\operatorname{Re} q(w,w)$;
+  \item $q(v,v)=0 \iff \forall w\in V,\; q(v,w)=0$;
+  \item $q(v,v)=0 \implies \forall w\in V,\; q(w,v)=0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Write $a=\operatorname{Re} q(v,v)\ge 0$, $b=\operatorname{Re} q(w,w)\ge 0$,
+and $c=\norm{q(v,w)}\ge 0$. If $q(v,w)=0$ there is nothing to show. Otherwise
+set $\theta=\overline{q(v,w)}/c$, so $\lvert\theta\rvert=1$ and
+$\theta\,q(v,w)=c$. By Lemma~\ref{lem:basicform}(d), $a+2ct+bt^2\ge 0$ for all
+$t\in\RR$. If $b=0$, letting $t\to-\infty$ contradicts $c>0$. If $b>0$, setting
+$t=-c/b$ gives $a-c^2/b\ge 0$, i.e.\ $c^2\le ab$.
+(b) The backward direction sets $w=v$; the forward direction follows from (a)
+and Lemma~\ref{lem:basicform}(a). (c) combines (b) with Hermitian symmetry (F2).
+\end{proof}
+\leannote{\lean{gns_cauchy_schwarz}, \lean{gns_null_iff_orthogonal},
+\lean{gns_null_right} (\lean{CauchySchwarz.lean}). \stProved.}
+
+\begin{definition}[Null subspace, quotient, and Hilbert completion]\label{def:gns}
+Define $\NNq := \{v\in V : q(v,v)=0\}$. By Theorem~\ref{thm:cs}(b) and
+sesquilinearity, $\NNq$ is a $\CC$-linear subspace of $V$. Put
+$\HH_0 := V/\NNq$ with quotient map $v\mapsto [v]$, pairing
+$\ip{[v]}{[w]}_{\HH_0} := q(v,w)$, and let $\HH := \overline{\HH_0}$ be the
+metric completion of $\HH_0$.
+\end{definition}
+
+\begin{proposition}[Quotient inner product and completion]\label{prop:quot}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item If $v'-v\in\NNq$ and $w'-w\in\NNq$, then $q(v',w')=q(v,w)$.
+  \item $\ip{\cdot}{\cdot}_{\HH_0}$ is a positive-definite Hermitian inner
+  product on $\HH_0$ with $\norm{[v]}_{\HH_0}^2=\operatorname{Re} q(v,v)$.
+  \item $\HH$ is a complex Hilbert space admitting a dense isometric linear
+  embedding $\iota:\HH_0\hookrightarrow\HH$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) $q(v',w')-q(v,w)=q(v'-v,w')+q(v,w'-w)=0$ by Theorem~\ref{thm:cs}(b)--(c).
+(b) Linearity, Hermitian symmetry, and nonnegativity descend from $q$, and
+$\ip{[v]}{[v]}_{\HH_0}=0\iff v\in\NNq\iff [v]=0$.
+(c) Standard uniform-space completion (Mathlib's \lean{UniformSpace.Completion}).
+\end{proof}
+\leannote{\lean{nullSubspace} (\lean{NullSpace.lean}); \lean{GNSQuotient},
+\lean{gns_form_congr}, \lean{gnsQuotientPairing}, \lean{gnsQuotientPairing_mk},
+\lean{gnsQuotientCore}, \lean{gnsQuotient_inner_mk},
+\lean{gnsQuotient_norm_sq_mk}, \lean{GNSHilbert} (\lean{Quotient.lean}). \stProved.}
+
+%==============================================================================
+\section{Dominated-Form Descent and Bounded Extension (Gate~3.5-B)}\label{sec:descent}
+%==============================================================================
+
+\begin{theorem}[Dominated-form descent]\label{thm:descent}
+Let $q,b$ be PSD Hermitian forms on $V$ satisfying
+$\operatorname{Re} b(v,v)\le\operatorname{Re} q(v,v)$ for all $v\in V$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item for every $n\in\NNq$, $b(n,n)=0$, and hence $b(v,n)=b(n,w)=0$ for all $v,w\in V$;
+  \item if $v'-v\in\NNq$ and $w'-w\in\NNq$, then $b(v',w')=b(v,w)$;
+  \item $\widetilde b([v],[w]) := b(v,w)$ is a well-defined PSD Hermitian form
+  on $\HH_0$ satisfying $0\le\operatorname{Re}\widetilde b(x,x)\le\norm{x}_{\HH_0}^2$
+  for all $x\in\HH_0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $0\le\operatorname{Re} b(n,n)\le\operatorname{Re} q(n,n)=0$ gives
+$b(n,n)=0$ by Lemma~\ref{lem:basicform}(a); Theorem~\ref{thm:cs}(b)--(c)
+applied to $b$ yields $b(n,w)=b(v,n)=0$. (b) follows by bilinearity as in
+Proposition~\ref{prop:quot}(a). (c) holds since
+$\operatorname{Re}\widetilde b([v],[v])=\operatorname{Re} b(v,v)\le\operatorname{Re} q(v,v)=\norm{[v]}_{\HH_0}^2$.
+\end{proof}
+
+\begin{theorem}[Boundedness on $\HH_0$ and unique extension to $\HH$]\label{thm:bounded}
+Under the hypotheses of Theorem~\ref{thm:descent}:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\norm{\widetilde b(x,y)}\le\norm{x}_{\HH_0}\norm{y}_{\HH_0}$ for all $x,y\in\HH_0$;
+  \item there exists a unique continuous sesquilinear form
+  $\widehat b:\HH\times\HH\to\CC$ extending $\widetilde b$ along $\iota$, and
+  for all $x,y\in\HH$ it satisfies
+  \[
+    \widehat b(x,y)=\overline{\widehat b(y,x)},
+    \qquad
+    \norm{\widehat b(x,y)}\le\norm{x}_{\HH}\norm{y}_{\HH},
+    \qquad
+    0\le\operatorname{Re}\widehat b(x,x)\le\norm{x}_{\HH}^2.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Theorem~\ref{thm:cs}(a) for $\widetilde b$ and Theorem~\ref{thm:descent}(c)
+give $\norm{\widetilde b(x,y)}^2\le\operatorname{Re}\widetilde b(x,x)\,\operatorname{Re}\widetilde b(y,y)\le\norm{x}_{\HH_0}^2\norm{y}_{\HH_0}^2$.
+(b) For fixed $x\in\HH_0$, $y\mapsto\widetilde b(x,y)$ is bounded linear with
+norm $\le\norm{x}_{\HH_0}$, hence extends uniquely to $\phi_x\in\HH^*$ with
+$\norm{\phi_x}_{\HH^*}\le\norm{x}_{\HH_0}$. The map $x\mapsto\phi_x$ is
+continuous and conjugate-linear of norm $\le 1$, so it extends uniquely to a
+bounded conjugate-linear map $\Phi:\HH\to\HH^*$ with
+$\norm{\Phi(x)}_{\HH^*}\le\norm{x}_{\HH}$. Setting $\widehat b(x,y):=\Phi(x)(y)$
+yields continuity, uniqueness, and the norm bound; Hermitian symmetry and
+domination extend from the dense subspace $\iota(\HH_0)$ to $\HH$ by
+continuity.
+\end{proof}
+\leannote{\lean{gns_dominated_diag_null},
+\lean{gns_dominated_form_vanishes_right/left}, \lean{gns_dominated_form_congr},
+\lean{descendedForm}, \lean{descendedForm_mk} (\lean{DominatedForm.lean});
+\lean{gns_dominated_form_dom_quotient}, \lean{gns_dominated_form_bounded},
+\lean{descendedFunctional}, \lean{norm_descendedFunctional_le},
+\lean{extendedFunctionalQuot}, \lean{extendedDualMapQuot},
+\lean{extendedDualMap}, \lean{extendedForm}, \lean{extendedForm_coe},
+\lean{extendedForm_bounded}, \lean{extendedForm_continuous},
+\lean{extendedForm_herm}, \lean{extendedForm_dom} (\lean{Completion.lean}).
+\stProved.}
+
+%==============================================================================
+\section{Positive Contraction via Riesz Representation (Gate~3.5-C)}\label{sec:riesz}
+%==============================================================================
+
+Boundedness having been established in Theorem~\ref{thm:bounded} \emph{prior}
+to invoking Riesz representation, we obtain the contraction $A\in\BB(\HH)$.
+
+\begin{theorem}[Riesz contraction]\label{thm:riesz}
+Under the hypotheses of Theorem~\ref{thm:descent}, there exists a unique
+bounded linear operator $A\in\BB(\HH)$ such that for all $x,y\in\HH$:
+\[
+  \ip{Ax}{y}_{\HH} = \widehat b(x,y),
+  \qquad
+  A = A^*,
+  \qquad
+  \norm{A}_{\mathrm{op}} \le 1,
+  \qquad
+  0 \le \operatorname{Re}\ip{x}{Ax}_{\HH} \le \norm{x}_{\HH}^2.
+\]
+\end{theorem}
+\begin{proof}
+Let $R:\HH\to\HH^*$, $(Rz)(y):=\ip{z}{y}_{\HH}$, be the conjugate-linear
+isometric Riesz isomorphism (conjugate-linear in slot~1). With
+$\Phi:\HH\to\HH^*$ from Theorem~\ref{thm:bounded}(b), define
+$A := R^{-1}\circ\Phi$. As a composition of two conjugate-linear bounded maps,
+$A$ is $\CC$-linear and bounded, with $\ip{Ax}{y}_{\HH}=\Phi(x)(y)=\widehat b(x,y)$.
+Uniqueness follows from nondegeneracy of the inner product. By Hermitian
+symmetry of $\widehat b$,
+$\ip{Ax}{y}_{\HH}=\widehat b(x,y)=\overline{\widehat b(y,x)}=\overline{\ip{Ay}{x}_{\HH}}=\ip{x}{Ay}_{\HH}$,
+so $A=A^*$. Since $R$ is isometric,
+$\norm{Ax}_{\HH}=\norm{\Phi(x)}_{\HH^*}\le\norm{x}_{\HH}$, giving
+$\norm{A}_{\mathrm{op}}\le 1$. Finally,
+$0\le\operatorname{Re}\widehat b(x,x)=\operatorname{Re}\ip{x}{Ax}_{\HH}\le\norm{x}_{\HH}^2$.
+\end{proof}
+\leannote{\lean{rieszContraction}, \lean{rieszContraction_inner},
+\lean{rieszContraction_isSelfAdjoint}, \lean{rieszContraction_norm_le_one},
+\lean{rieszContraction_bounds} (\lean{RieszOperator.lean}). \stProved.}
+
+\begin{remark}[Finite-dimensional benchmark --- Gate~3.5-D1]\label{thm:findim}
+When $\HH=\CC^n$ and $A=U\operatorname{diag}(\lambda_1,\dots,\lambda_n)U^*$
+is Hermitian with $0<\lambda_i\le 1$, matrix spectral theory immediately defines
+the Hermitian nonnegative generator
+$H:=U\operatorname{diag}(-\log\lambda_i)U^*$ and Hermitian contraction
+semigroup $S(t):=e^{-tH}=A^t$ satisfying $S(0)=I$, $S(s+t)=S(s)S(t)$,
+eigenvalues in $(0,1]$ for $t\ge 0$, and strong continuity at $t=0$. These
+eight properties are formalized separately in
+\lean{FiniteDimensionalGenerator.lean} (namespace \lean{GNS.FiniteDim}) with
+status \stFinDim. They do \emph{not} establish the infinite-dimensional case.
+\end{remark}
+
+%==============================================================================
+\section{Infinite-Dimensional Logarithmic Generator (Gate~3.5-D2)}\label{sec:infdim}
+%==============================================================================
+
+The operator-theoretic framework for passing from a bounded self-adjoint
+operator to functions of its spectrum goes back to
+von~Neumann~\cite{vonNeumann1929,vonNeumann1932} (see also
+\cite{ReedSimon1,Schmudgen2012}). Here we avoid unbounded Borel calculus
+altogether and construct both the semigroup and the dense-domain generator
+solely from the continuous functional calculus ($\cfc$).
+
+\subsection{Why Injectivity on the Completion \texorpdfstring{$\HH$}{H} Is Essential}
+In finite dimensions, strict positivity of $b$ on $V/\NNq$ automatically
+forces $\ker A=\{0\}$. In infinite dimensions, kernel vectors can enter during
+completion.
+
+\begin{example}[Strict positivity on $V/\NNq$ without $\ker A=\{0\}$ on $\HH$]\label{ex:counter}
+Let $\HH=\ell^2(\NN)$ (indexed by $k=0,1,2,\dots$), let
+$A=\operatorname{diag}(0,1,\tfrac12,\tfrac13,\dots)\in\BB(\HH)$ (so $A=A^*$,
+$0\le A\le I$, $\ker A=\CC e_0$), and define $q(v,w)=\ip{v}{w}_{\ell^2}$ and
+$b(v,w)=\ip{v}{Aw}_{\ell^2}$ on
+\[
+  V := \Bigl\{v\in c_{00}(\NN) : v_0 = \sum_{k=1}^{\infty} v_k\Bigr\}.
+\]
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Strict positivity on $V/\NNq$:} $\NNq=\{0\}$. If $v\in V$ has
+  $b(v,v)=\sum_{k\ge 1}\lvert v_k\rvert^2/k=0$, then $v_k=0$ for all $k\ge 1$,
+  hence $v_0=\sum_{k\ge 1}v_k=0$, so $v=0$.
+  \item \emph{Density of $V$ in $\ell^2(\NN)$:} For $N\ge 1$, put
+  $v^{(N)}:=e_0+\frac{1}{N}\sum_{k=1}^{N}e_k\in V$. Then
+  \[
+    \norm{v^{(N)}-e_0}_{\ell^2}^2 = \frac{1}{N}\longrightarrow 0,
+    \qquad
+    b(v^{(N)},v^{(N)}) = \frac{1}{N^2}\sum_{k=1}^{N}\frac{1}{k}\longrightarrow 0,
+  \]
+  so $e_0\in\overline V$. For every $j\ge 1$, $e_0+e_j\in V$, whence
+  $e_j=(e_0+e_j)-e_0\in\overline V$ and therefore $\overline V=\ell^2(\NN)=\HH$.
+  \item \emph{Obstruction:} $e_0\notin V$, yet $e_0\in\HH$ with $Ae_0=0$.
+  Thus $\ker A=\{0\}$ must be assumed explicitly on $\HH$ (otherwise one must
+  restrict to $(\ker A)^\perp=\overline{\ran A}$).
+\end{enumerate}
+\end{example}
+
+\subsection{The Infinite-Dimensional Logarithmic Generator Theorem}
+We state the theorem in the exact form verified by the Lean~4 specification
+\lean{GNS.InfDimLogGeneratorStatement}, taking care not to overstate symmetry
+on $D=\ran(A)$ as self-adjointness on $\HH$. The family $S$ is indexed over
+$\RR$ in the Lean statement for encoding convenience, but its properties are
+asserted only for $t\ge 0$; the mathematical semigroup is restricted to its
+natural domain $[0,\infty)$. The operator $H_D$ is the dense-domain
+generator restriction (pre-generator); its closure is the spectral operator
+$-\log A$ (Remark~\ref{rem:sa}), which is not part of the Lean theorem.
+
+\begin{theorem}[Infinite-dimensional dense-domain logarithmic generator]\label{def:35d2}
+Let $\HH$ be a complex Hilbert space and let $A\in\BB(\HH)$ be a bounded
+self-adjoint operator satisfying
+\[
+  0 \le \operatorname{Re}\ip{z}{Az}_{\HH} \le \norm{z}_{\HH}^2 \quad (\forall z\in\HH),
+  \qquad
+  \ker A = \{0\}.
+\]
+Then there exist a family of bounded operators $S:[0,\infty)\to\BB(\HH)$, a linear
+subspace $D\subseteq\HH$, and a linear operator $H_D:D\to\HH$ such that:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Dense domain:} $D$ is dense in $\HH$;
+  \item \emph{Nonnegativity:} $0\le\operatorname{Re}\ip{x}{H_Dx}_{\HH}$ for all $x\in D$;
+  \item \emph{Symmetry:} $\ip{H_Dx}{y}_{\HH}=\ip{x}{H_Dy}_{\HH}$ for all $x,y\in D$;
+  \item \emph{Identity:} $S(0)=I$;
+  \item \emph{Semigroup law:} $S(s+t)=S(s)\circ S(t)$ for all $s,t\ge 0$;
+  \item \emph{Self-adjoint contractivity:} $S(t)=S(t)^*$ and $\norm{S(t)}_{\mathrm{op}}\le 1$ for all $t\ge 0$;
+  \item \emph{Recovery of $A$:} $S(1)=A$;
+  \item \emph{Strong continuity at zero:} $\lim_{t\downarrow 0}\norm{S(t)x-x}_{\HH}=0$ for every $x\in\HH$;
+  \item \emph{Infinitesimal generator identity on $D$:}
+  \[
+    \lim_{t\downarrow 0}\norm{\frac{x-S(t)x}{t}-H_Dx}_{\HH}=0
+    \qquad (\forall x\in D).
+  \]
+\end{enumerate}
+\end{theorem}
+\leannote{Specification: \lean{GNS.InfDimLogGeneratorStatement}
+(\lean{InfiniteDimensionalGenerator.lean}). Proof:
+\lean{GNS.inf_dim_log_generator} (\lean{InfDimLogGeneratorDraft.lean};
+\lean{inf_dim_log_generator_draft} is kept as the same-term alias),
+constructed explicitly with $S(t)=\cfc(r\mapsto r^t,A)$, $D=\ran(A)$, and
+$H_D(Ay)=\cfc(r\mapsto -r\ln r,A)\,y$. Full proof is completed in
+Section~\ref{sec:generator}. \stProved.}
+
+\begin{remark}[No spectral gap; symmetry vs.\ self-adjointness]\label{rem:sa}
+The hypothesis $0\le A\le I$, $\ker A=\{0\}$ allows $0\in\spec_{\RR}(A)$, so
+$A^{-1}:\ran(A)\to\HH$ and $H_D$ need not be bounded. The theorem asserts
+that $H_D$ is \textbf{nonnegative and symmetric on the dense domain
+$D=\ran(A)$}; it does \emph{not} assert that $H_D$ is self-adjoint or
+essentially self-adjoint, nor that $D$ equals the full domain of the spectral
+operator $-\log A$. Likewise, $(S(t))_{t\ge 0}$ is a contraction semigroup,
+not in general a unitary group. In standard semigroup theory the full
+generator $G$ of $S(t)=A^t$ is the closed operator $\log A$ with domain
+$D(G)=\{x\in\HH:\int_{(0,1]}!\,|\log\lambda|^2\,d\mu_x(\lambda)<\infty\}$
+(equivalently $H=-\log A\ge 0$); $D=\ran(A)$ is a core, since spectral
+truncations supported on $[1/n,1]$ approximate vectors in $D(H)$ in the graph
+norm, so the closure $\overline{H_D}=-\log A$ holds mathematically. This
+strengthening is recorded here as a next formalization target and is not
+part of the Lean result.
+\end{remark}
+
+\subsection{Spectral Localization, Dense Range, and Construction of \texorpdfstring{$H_D$}{H\_D}}
+
+\begin{lemma}[Spectral localization]\label{lem:spec}
+If $A\in\BB(\HH)$ is self-adjoint and
+$0\le\operatorname{Re}\ip{z}{Az}_{\HH}\le\norm{z}_{\HH}^2$ for all $z\in\HH$,
+then $A\ge 0$ and $I-A\ge 0$ in $\BB(\HH)$, and hence $\spec_{\RR}(A)\subseteq[0,1]$.
+\end{lemma}
+\begin{proof}
+Self-adjointness with $\operatorname{Re}\ip{z}{Az}_{\HH}\ge 0$ implies
+$A\ge 0$; similarly
+$\operatorname{Re}\ip{z}{(I-A)z}_{\HH}=\norm{z}_{\HH}^2-\operatorname{Re}\ip{z}{Az}_{\HH}\ge 0$
+implies $I-A\ge 0$. Positivity gives $\spec_{\RR}(A)\subseteq[0,\infty)$ and
+$\spec_{\RR}(I-A)\subseteq[0,\infty)$, so $r\in\spec_{\RR}(A)\implies 1-r\in\spec_{\RR}(I-A)\implies 0\le r\le 1$.
+\end{proof}
+\leannote{\lean{conj_nonneg_iff}, \lean{re_inner_self}, \lean{isPositive_of},
+\lean{one_sub_isPositive}, \lean{spectrum_one_sub_mem},
+\lean{spectrum_subset_Icc_of_positive} (\lean{LogGeneratorEstimates.lean}). \stProved.}
+
+\begin{proposition}[Dense range]\label{prop:dense}
+If $A\in\BB(\HH)$ is self-adjoint and $\ker A=\{0\}$, then $D:=\ran(A)$ is
+dense in $\HH$.
+\end{proposition}
+\begin{proof}
+Let $z\in(\ran A)^\perp$. Since $A(Az)\in\ran A$ and $A=A^*$,
+$0=\ip{A(Az)}{z}_{\HH}=\ip{Az}{Az}_{\HH}=\norm{Az}_{\HH}^2$, so $Az=0$ and
+$z\in\ker A=\{0\}$. Thus $(\ran A)^\perp=\{0\}$, hence
+$\overline{\ran A}=((\ran A)^\perp)^\perp=\HH$.
+\end{proof}
+\leannote{\lean{range_closure_eq_top_of_selfAdjoint_injective},
+\lean{dense_range_of_selfAdjoint_injective}
+(\lean{InfDimLogGeneratorDraft.lean}). \stProved.}
+
+Define the continuous function $g:\RR\to\RR$ by $g(r):=-(r\ln r)$ for $r\neq 0$
+and $g(0):=0$ (in Mathlib, \lean{Real.log 0 = 0}, so $g$ is continuous on
+$\RR$ by \lean{Real.continuous_mul_log} and satisfies $g(r)\ge 0$ on $[0,1]$).
+Define the bounded operator
+\[
+  K := \cfc(g, A) \in \BB(\HH).
+\]
+Because $\ker A=\{0\}$, the corestriction $A:\HH\to D=\ran(A)$ is a
+$\CC$-linear bijection. Define the linear operator $H_D:D\to\HH$ by
+\[
+  H_D(x) := K(A^{-1}x) \qquad (x\in D),
+\]
+equivalently $H_D(Ay)=Ky$ for every $y\in\HH$.
+
+\begin{proposition}[Nonnegativity and symmetry of $H_D$ on $D$]\label{prop:gen-props}
+Under the hypotheses of Theorem~\ref{def:35d2}, $H_D$ satisfies:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $KA=AK$;
+  \item $0\le\operatorname{Re}\ip{x}{H_Dx}_{\HH}$ for all $x\in D$;
+  \item $\ip{H_Dx_1}{x_2}_{\HH}=\ip{x_1}{H_Dx_2}_{\HH}$ for all $x_1,x_2\in D$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Since $A=\cfc(\mathrm{id},A)$ and $K=\cfc(g,A)$, functional-calculus
+commutativity (\lean{cfc_commute_cfc}) gives $KA=AK$.
+(b) Write $x=Ay\in D$. By $\cfc$ multiplicativity on the continuous functions
+$r\mapsto r$ and $g$, $AK=\cfc(r\mapsto r\,g(r),A)$. On
+$\spec_{\RR}(A)\subseteq[0,1]$, $r\,g(r)=-r^2\ln r\ge 0$, so $AK\ge 0$ in
+$\BB(\HH)$. Using $A=A^*$,
+$\operatorname{Re}\ip{x}{H_Dx}_{\HH}=\operatorname{Re}\ip{Ay}{Ky}_{\HH}=\operatorname{Re}\ip{y}{AKy}_{\HH}\ge 0$.
+(c) Since $g$ is real-valued, $K=K^*$. For $x_1=Au$ and $x_2=Av$ in $D$, (a)
+gives
+\[
+  \ip{H_Dx_1}{x_2}_{\HH}
+  = \ip{Ku}{Av}_{\HH}
+  = \ip{u}{KAv}_{\HH}
+  = \ip{u}{AKv}_{\HH}
+  = \ip{Au}{Kv}_{\HH}
+  = \ip{x_1}{H_Dx_2}_{\HH}.\qedhere
+\]
+\end{proof}
+\leannote{\lean{continuous_logNumerator}, \lean{rangeEquiv},
+\lean{rangeLogGenerator}, \lean{rangeLogGenerator_apply},
+\lean{logNumerator_commutes}, \lean{rangeLogGenerator_nonneg},
+\lean{rangeLogGenerator_symmetric} (\lean{InfDimLogGeneratorDraft.lean}).
+\stProved.}
+
+%==============================================================================
+\section{Strong Continuity and the Dense-Domain Generator Identity}\label{sec:generator}
+%==============================================================================
+
+For $t\ge 0$, define $S(t):=\cfc(r\mapsto r^t,A)\in\BB(\HH)$; the domain is
+$[0,\infty)$ because $r\mapsto r^t$ is unbounded/undefined at $0$ for $t<0$, while $0\in\spec_{\RR}(A)$ is permitted. (With the
+convention $0^0=1$, $r\mapsto r^0\equiv 1$ everywhere on $\spec_{\RR}(A)$, so
+no separate case split is needed even when $0\in\spec_{\RR}(A)$.)
+
+\subsection{Semigroup Laws and Contractivity}
+
+\begin{proposition}[Algebraic and contractive semigroup properties]\label{thm:semigroup}
+Under the hypotheses of Theorem~\ref{def:35d2}:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $S(0)=I$ and $S(1)=A$;
+  \item $S(s+t)=S(s)\circ S(t)$ for all $s,t\ge 0$; in particular
+  $S(t)\circ A=\cfc(r\mapsto r^{t+1},A)$ for all $t\ge 0$;
+  \item $S(t)=S(t)^*$ and $\norm{S(t)}_{\mathrm{op}}\le 1$ for all $t\ge 0$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) On $\spec_{\RR}(A)$, $r^0=1$ and $r^1=r$, so congruence gives
+$S(0)=\cfc(1,A)=I$ and $S(1)=\cfc(\mathrm{id},A)=A$.
+(b) For $s,t\ge 0$, $r\mapsto r^s$ and $r\mapsto r^t$ are continuous on
+$[0,1]\supseteq\spec_{\RR}(A)$ and satisfy $r^{s+t}=r^s r^t$ for all $r\ge 0$
+(including $r=0$). Multiplicativity of $\cfc$ yields $S(s+t)=S(s)\circ S(t)$;
+setting $s=t$, $t=1$ and applying (a) gives $S(t)\circ A=\cfc(r\mapsto r^{t+1},A)$.
+(c) Real-valued functional calculus produces self-adjoint operators. For
+$t\ge 0$ and $r\in\spec_{\RR}(A)\subseteq[0,1]$, $0\le r^t\le 1$, so the $\cfc$
+norm bound gives $\norm{S(t)}_{\mathrm{op}}\le 1$.
+\end{proof}
+\leannote{\lean{cfc_rpow_one_eq}, \lean{cfc_rpow_zero_eq},
+\lean{rpow_add_of_nonneg}, \lean{continuousOn_rpow_spectrum},
+\lean{cfc_rpow_add_bounded}, \lean{cfc_rpow_isSelfAdjoint},
+\lean{cfc_rpow_norm_le_one}, \lean{cfc_rpow_comp_self}
+(\lean{InfDimLogGeneratorDraft.lean}). \stProved.}
+
+\subsection{Range Continuity Estimate and Strong Continuity at Zero}
+
+\begin{lemma}[First-order range continuity estimate]\label{lem:range-cont}
+For all $r\in[0,1]$ and $t>0$,
+\[
+  0 \le r - r^{t+1} \le \frac{t}{e}.
+\]
+Consequently, for $A$ as in Theorem~\ref{def:35d2} and all $t>0$,
+\begin{equation}\label{eq:range-cont}
+  \norm{A - S(t)\circ A}_{\mathrm{op}} \le \frac{t}{e}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $h(r)=r-r^{t+1}$ on $[0,1]$. Then $h(r)=r(1-r^t)\ge 0$ and $h(0)=h(1)=0$.
+On $(0,1)$, $h'(r)=1-(t+1)r^t$ vanishes uniquely at $r^*=(1+t)^{-1/t}$, where
+$h$ attains its maximum
+\[
+  h(r^*) = \frac{t}{1+t}\,(1+t)^{-1/t} = t\,(1+t)^{-(1+t)/t}.
+\]
+The function $\phi(t)=(1+t)\ln(1+t)-t$ satisfies $\phi(0)=0$ and
+$\phi'(t)=\ln(1+t)>0$ for $t>0$, hence $(1+t)\ln(1+t)\ge t$, i.e.\
+$-\frac{1+t}{t}\ln(1+t)\le -1$, so $(1+t)^{-(1+t)/t}\le e^{-1}$. Thus
+$0\le r-r^{t+1}\le t/e$ on $[0,1]$. Since
+$A-S(t)\circ A=\cfc(r\mapsto r-r^{t+1},A)$ by Proposition~\ref{thm:semigroup}(b)
+and linearity of $\cfc$, the $\cfc$ norm bound yields~\eqref{eq:range-cont}.
+\end{proof}
+\leannote{Scalar bound: \lean{bound_rpow_sub} (\lean{LogGeneratorEstimates.lean}).
+Operator bound: \lean{norm_sub_cfc_rpow_one_add_le}
+(\lean{InfDimLogGeneratorDraft.lean}). \stProved.}
+
+\begin{theorem}[Strong continuity at zero]\label{thm:strong-cont}
+For every $x\in\HH$, $\lim_{t\downarrow 0}\norm{S(t)x-x}_{\HH}=0$.
+\end{theorem}
+\begin{proof}
+Fix $x\in\HH$ and $\varepsilon>0$. By density of $D=\ran(A)$
+(Proposition~\ref{prop:dense}), pick $y\in\HH$ with
+$\norm{x-Ay}_{\HH}<\varepsilon/3$. Set $\delta:=\varepsilon/(3(\norm{y}_{\HH}+1))>0$.
+For $t=0$, $S(0)x-x=0$. For $0<t<\delta$, using contractivity
+$\norm{S(t)}_{\mathrm{op}}\le 1$, Lemma~\ref{lem:range-cont}, and $t/e\le t$
+(since $e\ge 1$),
+\begin{align*}
+  \norm{S(t)x-x}_{\HH}
+  &\le \norm{S(t)(x-Ay)}_{\HH} + \norm{S(t)(Ay)-Ay}_{\HH} + \norm{Ay-x}_{\HH}\\
+  &\le \norm{x-Ay}_{\HH} + \frac{t}{e}\norm{y}_{\HH} + \norm{x-Ay}_{\HH}
+  < \frac{\varepsilon}{3} + \frac{\varepsilon}{3} + \frac{\varepsilon}{3} = \varepsilon.\qedhere
+\end{align*}
+\end{proof}
+\leannote{\lean{cfc_rpow_strongly_continuous_zero}
+(\lean{InfDimLogGeneratorDraft.lean}). \stProved.}
+
+\subsection{The Uniform Logarithmic Remainder Estimate and Generator Identity}
+
+The following scalar lemma is the central quantitative bridge between the
+logarithm and the dense-domain generator identity: it controls the difference
+quotient \emph{uniformly} over $[0,1]$, including near $r=0$ where $\ln r$
+diverges.
+
+\begin{lemma}[Uniform logarithmic remainder estimate]\label{lem:remainder}
+Let $e=\exp(1)$. For all $r\in[0,1]$ and all $t>0$ (with $0\ln 0=0$):
+\[
+  0 \le \frac{r^{1+t}-r}{t} - r\ln r \le \frac{2t}{e^2}.
+\]
+\end{lemma}
+\begin{proof}
+At $r=0$, every term vanishes because $1+t>0$ and $0\ln 0=0$. Suppose now
+$r\in(0,1]$ and set $u:=t(-\ln r)\ge 0$, so $r^{1+t}=r\,e^{-u}$ and
+\[
+  \frac{r^{1+t}-r}{t} - r\ln r = \frac{r\bigl(e^{-u}-(1-u)\bigr)}{t}.
+\]
+We establish two elementary estimates:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Quadratic bound for $e^{-u}$ ($u\ge 0$):} The lower bound
+  $0\le e^{-u}-(1-u)$ is $1-u\le e^{-u}$. For the upper bound, $u\ge 0$ gives
+  $1+u+u^2/2\le e^u$, and since $1-u+u^2/2=\frac12(u-1)^2+\frac12>0$,
+  \[
+    1 \le 1+\frac{u^4}{4}
+    = \left(1-u+\frac{u^2}{2}\right)\!\left(1+u+\frac{u^2}{2}\right)
+    \le \left(1-u+\frac{u^2}{2}\right)e^u,
+  \]
+  so $e^{-u}-(1-u)\le u^2/2$.
+  \item \emph{Global bound for $r(\ln r)^2$ ($r\in(0,1]$):} Put
+  $s:=-\ln r\ge 0$, so $re^s=1$. Applying $x+1\le e^x$ at $x=s/2-1$ yields
+  $0\le s/2\le e^{s/2-1}$; squaring gives $(s/2)^2\le e^s/e^2$, and
+  multiplying by $4r>0$ yields $r(\ln r)^2=4r(s/2)^2\le 4re^s/e^2=4/e^2$.
+\end{enumerate}
+The lower bound follows immediately from (i). Combining (i) and (ii) yields
+\[
+  \frac{r\bigl(e^{-u}-(1-u)\bigr)}{t}
+  \le \frac{ru^2}{2t}
+  = \frac{t}{2}\,r(\ln r)^2
+  \le \frac{t}{2}\cdot\frac{4}{e^2}
+  = \frac{2t}{e^2}.\qedhere
+\]
+\end{proof}
+\leannote{\lean{exp_neg_le_quadratic}, \lean{mul_log_sq_le}, and
+\lean{rpow_log_uniform_remainder} (\lean{InfDimLogGeneratorDraft.lean}).
+\stProved.}
+
+\begin{theorem}[Operator-norm right derivative and generator identity]\label{thm:op-deriv}
+Under the hypotheses of Theorem~\ref{def:35d2}, with $K=\cfc(g,A)$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item For all $t>0$,
+  \begin{equation}\label{eq:op-deriv}
+    \norm{S(t)\circ A - A + tK}_{\mathrm{op}} \le \frac{2t^2}{e^2} \le t^2.
+  \end{equation}
+  In particular, $t\mapsto S(t)\circ A$ has right derivative $-K$ in operator
+  norm at $t=0$.
+  \item For every $x\in D=\ran(A)$, $t\mapsto S(t)x$ has right derivative
+  $-H_Dx$ at $t=0$, and equivalently
+  \[
+    \lim_{t\downarrow 0}\norm{\frac{x-S(t)x}{t}-H_Dx}_{\HH}=0.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Using $S(0)\circ A=A$, $S(t)\circ A=\cfc(r\mapsto r^{t+1},A)$, and
+linearity of $\cfc$,
+\[
+  S(t)\circ A - S(0)\circ A - t(-K)
+  = \cfc\bigl(r\mapsto (r^{t+1}-r) + t\,g(r),\,A\bigr).
+\]
+For every $r\in\spec_{\RR}(A)\subseteq[0,1]$, writing $g(r)=-r\ln r$,
+$(r^{t+1}-r)+t\,g(r)=t\bigl((r^{1+t}-r)/t-r\ln r\bigr)$, so
+Lemma~\ref{lem:remainder} yields
+$0\le (r^{t+1}-r)+t\,g(r)\le 2t^2/e^2$. Applying the $\cfc$ norm bound (and
+$e\ge 2\implies e^2\ge 4\implies 2/e^2\le 1/2\le 1$) gives~\eqref{eq:op-deriv}.
+For any $c>0$ and $0\le t<c$, $t^2\le c\lvert t\rvert$, proving
+$S(t)\circ A-A+tK=o(t)$ as $t\downarrow 0$.
+
+(b) Write $x=Ay\in D$, so $H_Dx=Ky$. Composing (a) with the continuous
+linear evaluation map $T\mapsto Ty$ gives right derivative $-Ky=-H_Dx$ at
+$t=0$, i.e.\ $\lim_{t\downarrow 0}\norm{t^{-1}(S(t)x-x)-(-H_Dx)}_{\HH}=0$
+(with explicit bound $\frac{2t}{e^2}\norm{y}_{\HH}$). Negating inside the
+norm yields $\lim_{t\downarrow 0}\norm{(x-S(t)x)/t-H_Dx}_{\HH}=0$.
+\end{proof}
+\leannote{\lean{cfc_rpow_mul_right_derivative} and
+\lean{cfc_rpow_generator_right_derivative}
+(\lean{InfDimLogGeneratorDraft.lean}). \stProved.}
+
+\begin{proof}[Proof of Theorem~\ref{def:35d2}]
+Lemma~\ref{lem:spec} gives $\spec_{\RR}(A)\subseteq[0,1]$. Property~(1) is
+Proposition~\ref{prop:dense}; properties~(2)--(3) are
+Proposition~\ref{prop:gen-props}; properties~(4)--(7) are
+Proposition~\ref{thm:semigroup}; property~(8) is
+Theorem~\ref{thm:strong-cont}; and property~(9) is
+Theorem~\ref{thm:op-deriv}(b).
+\end{proof}
+
+%==============================================================================
+\section{Lean~4 Formal Verification and Palomar Package}\label{sec:lean}
+%==============================================================================
+
+The formal development resides in \texttt{03\_lean4/} (toolchain
+\texttt{leanprover/lean4:v4.38.0-rc2}, Mathlib pinned at
+\texttt{7676f2d695a1d678\allowbreak c07961ef96dcc9ed\allowbreak 426f69b4}).
+Under Lean~4.38's \texttt{module} system, modules declare
+\texttt{public import} and wrap definitions in
+\texttt{@[expose] public section}. The umbrella module
+\texttt{GNSGenerator.lean} re-exports the eleven modules in
+Table~\ref{tab:lean-mods}.
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\textwidth}l>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+\toprule
+\textbf{Module (\texttt{03\_lean4/GNSGenerator/})} & \textbf{Gate} & \textbf{Key declarations}\\
+\midrule
+\lean{Definitions.lean} & 3.5-A & \lean{PSDHermitianForm}, \lean{quad_expansion_nonneg}, algebraic lemmas\\
+\lean{CauchySchwarz.lean} & 3.5-A & \lean{gns_cauchy_schwarz}, \lean{gns_null_iff_orthogonal}, \lean{gns_null_right}\\
+\lean{NullSpace.lean} & 3.5-A & \lean{nullSubspace}\\
+\lean{Quotient.lean} & 3.5-A & \lean{GNSQuotient}, \lean{gnsQuotientCore}, \lean{gnsQuotient_norm_sq_mk}, \lean{GNSHilbert}\\
+\lean{DominatedForm.lean} & 3.5-B & \lean{gns_dominated_diag_null}, \lean{gns_dominated_form_vanishes_right/left}, \lean{descendedForm}\\
+\lean{Completion.lean} & 3.5-C & \lean{gns_dominated_form_bounded}, \lean{extendedDualMap}, \lean{extendedForm}, \lean{extendedForm_bounded}\\
+\lean{RieszOperator.lean} & 3.5-C & \lean{rieszContraction}, \lean{_inner}, \lean{_isSelfAdjoint}, \lean{_norm_le_one}, \lean{_bounds}\\
+\lean{FiniteDimensionalGenerator.lean} & 3.5-D1 & 8 \lean{FiniteDim.*} theorems (Remark~\ref{thm:findim})\\
+\lean{LogGeneratorEstimates.lean} & 3.5-D2 & \lean{bound_rpow_sub}, \lean{isPositive_of}, \lean{spectrum_subset_Icc_of_positive}\\
+\lean{InfiniteDimensionalGenerator.lean} & 3.5-D2 & \lean{InfDimLogGeneratorStatement} (\texttt{Prop} specification)\\
+\lean{InfDimLogGeneratorDraft.lean} & 3.5-D2 & \lean{cfc_rpow_*}, \lean{rangeLogGenerator_*}, \lean{inf_dim_log_generator} (\lean{_draft} alias)\\
+\bottomrule
+\end{tabular}
+\caption{Eleven-module Lean~4 formalization in \texttt{03\_lean4/GNSGenerator/}.}
+\label{tab:lean-mods}
+\end{table}
+
+\subsection{Build and Axiom Audit}
+The full build \texttt{cd 03\_lean4 \&\& lake build} (default targets
+\texttt{GNSGenerator} and \texttt{Audit}) completes cleanly with
+\textbf{6\,451 jobs}. \texttt{Audit.lean} executes \textbf{94}
+\texttt{\#print axioms} queries (68-declaration base inventory at lines~12--79
+plus 25 Gate~3.5-D2 queries and the canonical-name alias at lines~85--112),
+recorded in \texttt{03\_lean4/audit/axioms.txt} (\texttt{gate: PASS},
+SHA-256 \texttt{307f14c3aa2c79e3...a5f69c24}):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Zero \lean{sorryAx}}, \textbf{zero custom axioms}, and
+  \textbf{zero \lean{native_decide} / \lean{Lean.ofReduceBool}}.
+  \item \textbf{Standard Lean axioms:} \lean{propext}, \lean{Classical.choice},
+  \lean{Quot.sound} on all 94 declarations.
+  \item \textbf{Two Mathlib \texttt{module}-private \texttt{Prop} proof references:}
+  \texttt{dist\_nonneg'}$^\dagger$ (from \lean{gnsQuotientCore} onward) and
+  \texttt{ContinuousLinearMap.\allowbreak uniformity\_eq\_seminorm}$^\dagger$
+  (from \lean{extendedDualMap} onward). Both are proved internal Mathlib
+  theorems appearing under Lean~4.38's \texttt{module} serialization, not
+  unproved axioms.
+  \item \textbf{Headline theorem footprint} (\lean{GNS.inf_dim_log_generator}, identical to the \lean{\_draft} alias):
+  \begin{quote}\small\raggedright
+  \texttt{[propext, dist\_nonneg'$^\dagger$, Classical.choice, Quot.sound,}\\
+  \texttt{\;ContinuousLinearMap.uniformity\_eq\_seminorm$^\dagger$]}
+  \end{quote}
+\end{itemize}
+
+\begin{remark}[Subprocess behaviour of \texttt{\#print axioms} in Lean~4.38]\label{rem:collect}
+In \texttt{v4.38.0-rc2}, each \texttt{\#print axioms} spawns a fresh
+\texttt{lake collect-axioms Audit.lean --no-build --no-cache} subprocess, so
+running all 94 queries sequentially takes roughly 12+ minutes and fails if any
+imported file is modified mid-run. Routine checks should run
+\texttt{lake build GNSGenerator}; \texttt{Audit} runs safely when no files
+are edited concurrently.
+\end{remark}
+
+\subsection{Separation from SCRO and Palomar Packaging}
+Lean~4 kernel verification is the sole mathematical proof authority for
+Theorems~\ref{thm:cs}--\ref{def:35d2}. The separate SCRO layer
+(Appendix~\ref{app:comp}) validates finite-dimensional numerical certificates
+only and always sets \texttt{theorem\_proved = false}; it is \emph{not}
+evidence for the infinite-dimensional theorem.
+
+The submission package \texttt{04\_palomar/} pins the Comparator configuration
+at \texttt{03\_lean4/comparator.json} (SHA-256
+\texttt{03baabe692f62776...3738beb3}), with metadata in
+\texttt{04\_palomar/formalization.yaml} (SHA-256
+\texttt{3b67acd2b495f808...e3c3c161}); it lists \textbf{17} theorem
+declarations: 8 for
+Gates~3.5-A/B/C (\stProved), 1 for Gate~3.5-D2
+(\lean{GNS.inf_dim_log_generator}, \stProved), and 8 for Gate~3.5-D1
+(\lean{GNS.FiniteDim.*}, \stFinDim). Automated Comparator verification checks
+formal equivalence between \texttt{Challenge.lean} and \texttt{Solution.lean}
+only and does not constitute human peer review.
+
+%==============================================================================
+\section{Scope, Limitations, and Repository Audit Findings}\label{sec:scope}
+%==============================================================================
+
+\subsection{Mathematical Boundaries}
+The formalized theorem proves the abstract functional-analytic chain of
+Gates~3.5-A through~3.5-D2. It does \emph{not} establish:
+\begin{itemize}[leftmargin=1.8em,itemsep=1.5pt]
+  \item self-adjointness, essential self-adjointness, or closedness of $H_D$
+  on $\HH$, nor equality of $D=\ran(A)$ with the full domain of the spectral
+  operator $-\log A$ (Remark~\ref{rem:sa});
+  \item any positive spectral gap $A\ge\varepsilon I$ or boundedness of $H_D$;
+  \item reflection positivity, physical Hilbert-space construction, or
+  identification of $S(t)$ with Euclidean time translations for 4D
+  Yang--Mills theory (Gate~3.5-F, \stNot); or
+  \item continuum Osterwalder--Schrader reconstruction or the Clay Millennium
+  Yang--Mills mass gap (Gate~3.5-G, \stNot;
+  \texttt{clay\_mass\_gap\_claimed = false}).
+\end{itemize}
+
+\subsection{Repository Hygiene Findings}\label{sec:hygiene}
+The following editorial and packaging issues do not affect mathematical
+soundness or Lean~4 kernel verification. Items~1--4 were resolved before the
+Palomar submission package was frozen; the remaining items are informational:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2.5pt]
+  \item \textbf{Self-adjointness wording in documentation.} \emph{(resolved)}
+  Prose has been tightened to ``nonnegative symmetric on the dense domain
+  $D=\ran(A)$''; no separate closure / self-adjointness theorem is formalized.
+  \item \textbf{Provisional theorem name.} \emph{(resolved)} The kernel-checked
+  theorem is exported under the canonical name
+  \lean{GNS.inf_dim_log_generator} at the end of
+  \lean{InfDimLogGeneratorDraft.lean}; \lean{GNS.inf_dim_log_generator_draft}
+  is retained as the same-term alias, and both names are in
+  \texttt{03\_lean4/comparator.json} and audited in \texttt{Audit.lean}.
+  \item \textbf{\texttt{CITATION.cff} placeholder URL.} \emph{(resolved)}
+  \texttt{repository-code} now points to
+  \url{https://github.com/jmullings/GNS_Positive_Generator}.
+  \item \textbf{Generator domain and closure wording.} \emph{(resolved)}
+  The semigroup domain is stated consistently as $t\ge 0$
+  ($S:[0,\infty)\to\BB(\HH)$), since $r\mapsto r^t$ is not a bounded
+  continuous function on $\spec_{\RR}(A)$ for $t<0$ when $0\in\spec_{\RR}(A)$.
+  The term $H_D$ is presented as the dense-range restriction
+  (pre-generator) of the full generator $-\log A$; the closure
+  $\overline{H_D}=-\log A$ is stated as a separate, \emph{unformalized}
+  target and is not claimed by the Lean theorem.
+  \item \textbf{\texttt{Challenge.lean} import collision and \texttt{\_sol}
+  naming.} \emph{(resolved)} \texttt{03\_lean4/Challenge.lean} is now
+  genuinely Mathlib-only (17 \lean{sorry} statements, no
+  \texttt{GNSGenerator} import), and \texttt{03\_lean4/Solution.lean} is a
+  thin module whose theorem names match \texttt{Challenge.lean} exactly (no
+  \texttt{\_sol} suffixes). \texttt{04\_palomar/scripts/check.sh} passes end
+  to end (\texttt{Palomar build gate: PASS}).
+  \item \textbf{Minor hygiene in \texttt{02\_scro/}.} In
+  \texttt{lib/gns\_ops.py}, \texttt{op\_spectrum\_bounds} states ``(raw,
+  unsymmetrized)'' while applying \texttt{eigvalsh} to $\tfrac12(A+A^\dagger)$
+  (harmless because \texttt{SCRO-GNS-02} checks raw Hermiticity first). In
+  \texttt{lib/gns\_analytic.py}, \texttt{if "A" in mats:} in
+  \texttt{\_extract\_matrices} is unreachable dead code. Finally,
+  \texttt{primary\_certificate.json} is pinned to commit
+  \texttt{5ee3fc453f5746aa\allowbreak 5444966cd02777ff\allowbreak d732aabd}
+  and may be refreshed after the final release commit.
+\end{enumerate}
+
+%==============================================================================
+\section{Conclusion}\label{sec:concl}
+%==============================================================================
+
+We have given a complete, self-contained, and formally verified GNS-type
+construction passing from dominated PSD Hermitian forms on an arbitrary
+complex vector space to a positive self-adjoint contraction $0\le A\le I$ on
+the Hilbert completion $\HH=\overline{V/\NNq}$, and---under the explicit
+completion-level injectivity hypothesis $\ker A=\{0\}$, with \emph{no}
+spectral gap assumed---to the strongly continuous self-adjoint contraction
+semigroup $S(t)=\cfc(r\mapsto r^t,A)$ generated on the dense domain
+$D=\ran(A)$ by the nonnegative symmetric operator
+$H_D(Ay)=\cfc(r\mapsto -r\ln r,A)\,y$. The uniform remainder estimate
+$0\le(r^{1+t}-r)/t-r\ln r\le 2t/e^2$ (Lemma~\ref{lem:remainder}) provides an
+elementary, quantitative proof of the generator identity even when
+$0\in\spec_{\RR}(A)$.
+
+All results through Gate~3.5-D2 are kernel-checked in Lean~4 / Mathlib
+(6\,451 jobs, 94 \texttt{\#print axioms} queries, zero \texttt{sorryAx}, zero
+custom axioms). Natural next steps are: (i)~formalizing essential
+self-adjointness and the closure identity $\overline{H_D}=-\log A$ in Lean~4
+(recorded as an open target in Remark~\ref{rem:sa}); (ii)~keeping the documentation, \texttt{CITATION.cff}, and Palomar
+\texttt{Challenge.lean} / \texttt{comparator.json} packaging in sync
+(Section~\ref{sec:hygiene}); and (iii)~separately investigating
+the physical Yang--Mills bridge (Gates~3.5-F and~3.5-G), which remains wholly
+outside the scope of this work.
+
+%==============================================================================
+\appendix
+\section{Supplementary Material: Computational Diagnostics and SCRO Audit}\label{app:comp}
+%==============================================================================
+
+The two layers summarized here are \emph{not} part of the proof of the
+infinite-dimensional theorem. They provide finite-dimensional sanity checks,
+fail-closed fault-injection tests, and reproducible certificate provenance,
+with \texttt{theorem\_proved = false} enforced throughout.
+
+\subsection{Part~I: Finite-Dimensional Diagnostics (\texttt{01\_naive\_computational/})}
+On a rank-deficient complex Hermitian instance ($\dim V=10$,
+$r=\operatorname{rank} q=6$, nullity $4$, seed \texttt{20261224},
+$\lambda(C)=[0.20,0.34,0.50,0.68,0.85,1.0]$), we construct
+$K=U_+\operatorname{diag}(\lambda^q)U_+^\dagger$, $B=K^{1/2}CK^{1/2}$,
+$W=U_+\operatorname{diag}(1/\sqrt{\lambda^q})$, and $A=W^\dagger BW$ without
+inverting the singular matrix $K$. All 11 primary checks pass
+(Table~\ref{tab:part1-checks}); non-spectral oracles agree closely (Gregory
+matrix-log series at $M=128$: $3.43\times 10^{-15}$; order-16
+scaling-and-squaring Taylor exponential with 8 squarings:
+$2.39\times 10^{-14}$).
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}lll@{}}
+\toprule
+\textbf{Check} & \textbf{Threshold} & \textbf{Observed value} & \textbf{Status}\\
+\midrule
+Hermitian $K$ / $B$ ($\norm{\cdot-\cdot^\dagger}_F$) & $1.0\times 10^{-12}$ & $0.0$ / $0.0$ & \texttt{PASS}\\
+PSD $K$ ($\lambda_{\min}$) & $-1.0\times 10^{-11}$ & $-4.41\times 10^{-16}$ & \texttt{PASS}\\
+PSD $B$ ($\lambda_{\min}$) & $-1.0\times 10^{-11}$ & $-4.10\times 10^{-16}$ & \texttt{PASS}\\
+Domination $K-B$ ($\lambda_{\min}$) & $-1.0\times 10^{-11}$ & $-8.15\times 10^{-17}$ & \texttt{PASS}\\
+Quotient isometry ($\norm{W^\dagger KW-I_r}_F$) & $2.83\times 10^{-10}$ & $1.90\times 10^{-15}$ & \texttt{PASS}\\
+Null equivalence ($\max\lvert q(n,w)\rvert$) & $1.0\times 10^{-10}$ & $1.44\times 10^{-15}$ & \texttt{PASS}\\
+Descent invariance ($\lvert b(v{+}n_1,w{+}n_2){-}b(v,w)\rvert$) & $1.0\times 10^{-10}$ & $2.89\times 10^{-15}$ & \texttt{PASS}\\
+Riesz equation ($\lvert\ip{Ax}{y}-\widehat b(x,y)\rvert$) & $2.83\times 10^{-10}$ & $1.79\times 10^{-15}$ & \texttt{PASS}\\
+Operator bounds ($\lambda(A)\in[0,1]$, $\norm{A}_2\le 1$) & $2.83\times 10^{-10}$ & $\lambda\in[0.20,\,1.00]$ & \texttt{PASS}\\
+Semigroup law ($\norm{e^{-(s+t)H}-e^{-sH}e^{-tH}}_F$) & $2.83\times 10^{-10}$ & $1.36\times 10^{-16}$ & \texttt{PASS}\\
+\bottomrule
+\end{tabular}
+\caption{Primary checks (\texttt{01\_naive\_computational/} and
+\texttt{02\_scro/reports/scro\_audit.json}). Also recorded:
+$\lambda_{\min}(H)=9.99\times 10^{-16}$, $\lambda_{\max}(H)=1.6094$,
+\texttt{matrix\_semigroup\_err} $=1.54\times 10^{-16}$.}
+\label{tab:part1-checks}
+\end{table}
+
+All 10 negative controls are detected without silent repair:
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rll l@{}}
+\toprule
+\textbf{\#} & \textbf{Control fixture} & \textbf{Detected status} & \textbf{Metric}\\
+\midrule
+1 & \lean{non_hermitian_input} & \texttt{FAILED} & $5.75$\\
+2 & \lean{indefinite_gram_matrix} & \texttt{FAILED} & $-0.350$\\
+3 & \lean{domination_violation_B_gt_K} & \texttt{NOT\_ESTABLISHED} & $-0.458$\\
+4 & \lean{nonzero_null_space_leakage} & \texttt{NOT\_ESTABLISHED} & $0.250$\\
+5 & \lean{non_injective_A} & \texttt{NOT\_ESTABLISHED} & $\dim\ker=1$\\
+6 & \lean{near_zero_eigenvalue_A} & \texttt{NOT\_ESTABLISHED} & $1.00\times 10^{-13}$\\
+7 & \lean{eigenvalue_gt_one} & \texttt{NOT\_ESTABLISHED} & $E=-0.223$\\
+8 & \lean{ill_conditioned_support_basis} & \texttt{FAILED} & \texttt{A\_herm} $=1.09\times 10^{-9}$\\
+9 & \lean{deliberately_perturbed_symmetry} & \texttt{FAILED} & $3.83\times 10^{-3}$\\
+10 & \lean{singular_K_naive_inversion_fails} & \texttt{FINITE\_DIAGNOSTIC} & $\kappa\approx 10^{18}$\\
+\bottomrule
+\end{tabular}
+\caption{Negative controls detected without silent symmetrization, clipping, or masking.}
+\label{tab:neg}
+\end{table}
+
+Across $\lambda\in[10^{-100},10^{+100}]$, eigenvalue drift is
+$\le 2.11\times 10^{-15}$, generator drift $\le 3.11\times 10^{-15}$, and
+normalized leakage $\le 9.18\times 10^{-16}$. As $\lambda_{\min}(A)\to 0^+$,
+$H_{\max}$ grows from $2.3026$ ($10^{-1}$) to $27.6310$ ($10^{-12}$) to
+$230.2585$ ($10^{-100}$) with $A^{1/2}$ relative errors
+$1.76\times 10^{-16}$, $4.24\times 10^{-16}$, and $5.58\times 10^{-15}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=0.47\textwidth, height=5.5cm,
+  xlabel={$t$}, ylabel={$\norm{A^t x - x}_2$},
+  grid=both, tick label style={font=\footnotesize},
+  legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west},
+  xmin=4e-10, xmax=3e-1, ymin=4e-10, ymax=5e-1
+]
+\addplot[teal!75!black, thick, mark=square*, mark size=2pt] coordinates {
+  (1e-9, 1.2643206730292108e-9)
+  (1e-6, 1.2643197024888833e-6)
+  (1e-3, 1.2633595875620753e-3)
+  (1e-1, 0.11730685614857454)
+};
+\addlegendentry{Measured (Part~I)}
+\addplot[black, dashed, domain=1e-9:1e-1] {1.2643*x};
+\addlegendentry{$O(t)$ reference}
+\end{loglogaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=0.47\textwidth, height=5.5cm,
+  xlabel={$N$}, ylabel={Value},
+  grid=both, tick label style={font=\footnotesize},
+  legend style={font=\scriptsize, at={(0.03,0.03)}, anchor=south west},
+  xmin=6, xmax=18000, ymin=4e-8, ymax=3e-1
+]
+\addplot[blue!65!black, thick, mark=*, mark size=2pt] coordinates {
+  (10, 0.1111)
+  (100, 0.0101)
+  (1000, 0.0010)
+  (10000, 0.0001)
+};
+\addlegendentry{$\norm{v^{(N)}-e_0}_2^2$}
+\addplot[red!70!black, thick, mark=triangle*, mark size=2.3pt] coordinates {
+  (10, 3.49e-2)
+  (100, 5.28e-4)
+  (1000, 7.50e-6)
+  (10000, 9.79e-8)
+};
+\addlegendentry{$b(v^{(N)},v^{(N)})$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Supplementary numerical diagnostics from Part~I and
+\texttt{scro\_audit.json}. Left: strong continuity at $t\downarrow 0$. Right:
+finite truncations of Example~\ref{ex:counter}.}
+\label{fig:mechanics}
+\end{figure}
+
+\subsection{Part~II: Independent SCRO Audit (\texttt{02\_scro/})}
+Adapted from SCRO~\cite{Mullings2026SCRO} (ABI~v1, 17 exported symbols,
+single dispatch \texttt{scro\_swi\_op}, token-only comparison
+\texttt{scro\_compare\_latent\_states}), Part~II enforces the five-key gate
+schema and rejects any gate claiming \texttt{PROVEN}. All eight gates
+\texttt{SCRO-GNS-01..08} pass (\texttt{status = SCRO\_CERTIFIED},
+\texttt{scope = FINITE\_DIMENSIONAL\_ONLY}, \texttt{theorem\_proved = false};
+Table~\ref{tab:scro}), alongside the six-stage analytic check
+\texttt{GNS-A1..A6} and SHA-256 module pinning in \texttt{lib/hardness.py}.
+The primary certificate is pinned to
+\begin{quote}\small\raggedright
+\texttt{source\_commit = 5ee3fc453f5746aa\allowbreak 5444966cd02777ff\allowbreak d732aabd}\\
+\texttt{certificate\_sha256 = 7cf2379450a97dd4\allowbreak ...a355def}\\
+Python~\texttt{3.14.10}, NumPy~\texttt{2.5.4}, \texttt{macOS-15.5-arm64},
+\end{quote}
+and is accompanied by \texttt{03\_lean4/audit/axioms.txt}; the Palomar packaging
+digests \texttt{03\_lean4/comparator.json} and
+\texttt{04\_palomar/formalization.yaml}, updated separately.
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}l@{}}
+\toprule
+\textbf{Gate} & \textbf{Designation} & \textbf{Audited invariant} & \textbf{Key metric} & \textbf{Status}\\
+\midrule
+\texttt{SCRO-GNS-01} & Provenance \& integrity & SHA-256 of $K,B,C$, config, cert & hashes bound & \texttt{PASS}\\
+\texttt{SCRO-GNS-02} & Raw Hermiticity & $\norm{K-K^\dagger}_F$, $\norm{B-B^\dagger}_F$ (raw) & $0.0$ / $0.0$ & \texttt{PASS}\\
+\texttt{SCRO-GNS-03} & Loewner domination & Raw $\lambda_{\min}(K),\,\lambda_{\min}(B),\,\lambda_{\min}(K-B)$ & $\ge -4.41\times 10^{-16}$ & \texttt{PASS}\\
+\texttt{SCRO-GNS-04} & Quotient \& descent & Isometry, null equiv., descent inv. & $1.90/2.89\times 10^{-15}$ & \texttt{PASS}\\
+\texttt{SCRO-GNS-05} & Riesz contraction & Bound before Riesz, eq., $0\le A\le I$ & $0.0$ / $1.79\times 10^{-15}$ & \texttt{PASS}\\
+\texttt{SCRO-GNS-06} & Injectivity separation & $\ker A=\{0\}$ checked apart from PSD & $\lambda_{\min}=0.20$, $\dim=0$ & \texttt{PASS}\\
+\texttt{SCRO-GNS-07} & Generator \& semigroup & $H=-\log A\ge 0$, law, Gregory, Taylor & $1.36\times 10^{-16}$ & \texttt{PASS}\\
+\texttt{SCRO-GNS-08} & Certificate replay & Tampering, staleness, dims, types & $3/3$ ok, $19/19$ rej. & \texttt{PASS}\\
+\bottomrule
+\end{tabular}
+\caption{SCRO audit gates from \texttt{02\_scro/reports/scro\_audit.json}
+(\texttt{theorem\_proved = false}).}
+\label{tab:scro}
+\end{table}
+\newpage
+%==============================================================================
+\section{Reproducibility Commands}\label{app:repro}
+%==============================================================================
+
+\begin{verbatim}
+# Full computational + SCRO + manifest + claim-matrix pipeline
+make all
+
+# Unit tests (Parts I & II)
+python3 -m pytest 01_naive_computational/tests 02_scro/tests -q
+
+# Lean 4 build & axiom audit (v4.38.0-rc2; 11 modules; 94 queries; 6451 jobs)
+cd 03_lean4 && lake build
+cd .. && ./scripts/verify_lean.sh
+
+# Palomar preflight check (run from the repository root;
+# see Section 9.2 for the resolved Challenge.lean / Solution.lean layout)
+./04_palomar/scripts/check.sh
+
+# Re-verify SCRO primary certificate sidecar
+shasum -a 256 -c 02_scro/certificates/primary_certificate.json.sha256
+\end{verbatim}
+\newpage
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{GelfandNaimark1943}
+I.~M.~Gelfand and M.~A.~Naimark,
+``On the imbedding of normed rings into the ring of operators in Hilbert space,''
+\textit{Matematicheski\u{\i} Sbornik} (N.S.),
+vol.~12~(54), no.~2, pp.~197--213, 1943.
+
+\bibitem{Segal1947}
+I.~E.~Segal,
+``Irreducible representations of operator algebras,''
+\textit{Bulletin of the American Mathematical Society},
+vol.~53, pp.~73--88, 1947.
+
+\bibitem{vonNeumann1929}
+J.~von~Neumann,
+``Allgemeine Eigenwerttheorie Hermitescher Funktionaloperatoren,''
+\textit{Mathematische Annalen},
+vol.~102, pp.~49--131, 1929.
+
+\bibitem{vonNeumann1932}
+J.~von~Neumann,
+\textit{Mathematische Grundlagen der Quantenmechanik},
+Springer, Berlin, 1932.
+
+\bibitem{ArchivalBiogs}
+Historical and biographical archives on the founders cited above:
+Israel Gelfand and John von~Neumann, MacTutor History of Mathematics Archive
+(University of St~Andrews); Mark Naimark, Math-Net.Ru (Steklov Mathematical
+Institute); Irving~E.~Segal, ScienceDirect biographical/journal records; and
+John von~Neumann, Institute for Advanced Study (Princeton).
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+``The Lean 4 theorem prover and programming language,''
+in \textit{CADE-28}, LNCS~12699, pp.~625--635, 2021.
+
+\bibitem{Mathlib}
+The mathlib Community,
+``The Lean mathematical library,''
+in \textit{Proc.\ CPP 2020}, ACM, pp.~367--381, 2020.
+
+\bibitem{Mullings2026SCRO}
+J.~A.~Mullings,
+``Spectral Continuum Residual Operator: Dual-Record Verification Architecture
+for Numerical Relativity,''
+Zenodo, v1.0.1, Dec.\ 2026.
+\href{https://doi.org/10.5281/zenodo.24945497}
+{doi:10.5281/zenodo.24945497}.
+
+\bibitem{ReedSimon1}
+M.~Reed and B.~Simon,
+\textit{Methods of Modern Mathematical Physics, Vol.~I: Functional Analysis},
+rev.\ ed., Academic Press, 1980.
+
+\bibitem{Schmudgen2012}
+K.~Schm\"udgen,
+\textit{Unbounded Self-adjoint Operators on Hilbert Space},
+GTM~265, Springer, 2012.
+
+\bibitem{OS1973}
+K.~Osterwalder and R.~Schrader,
+``Axioms for Euclidean Green's functions,''
+\textit{Communications in Mathematical Physics},
+vol.~31, pp.~83--112, 1973.
+
+\end{thebibliography}
+
+\end{document}

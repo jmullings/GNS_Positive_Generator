@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "GNS.gns_cauchy_schwarz",
+    "GNS.gns_null_iff_orthogonal",
+    "GNS.gns_dominated_form_vanishes_right",
+    "GNS.gns_dominated_form_bounded",
+    "GNS.rieszContraction_inner",
+    "GNS.rieszContraction_isSelfAdjoint",
+    "GNS.rieszContraction_norm_le_one",
+    "GNS.rieszContraction_bounds",
+    "GNS.inf_dim_log_generator",
+    "GNS.FiniteDim.logGenerator_isHermitian",
+    "GNS.FiniteDim.logGenerator_eigenvalues_nonneg",
+    "GNS.FiniteDim.expSemigroup_eq_spectralPow",
+    "GNS.FiniteDim.expSemigroup_zero",
+    "GNS.FiniteDim.expSemigroup_add",
+    "GNS.FiniteDim.expSemigroup_isHermitian",
+    "GNS.FiniteDim.expSemigroup_contraction_eigenvalues",
+    "GNS.FiniteDim.expSemigroup_strongly_continuous_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

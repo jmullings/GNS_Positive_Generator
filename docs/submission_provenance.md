@@ -9,8 +9,8 @@
 - Part III (`03_lean4/`) is the Mathlib formalization: umbrella module
   `GNSGenerator.lean` re-exporting the eleven modules in `GNSGenerator/`.
   3.5-A/B/C and 3.5-D1 (finite-dimensional) are kernel-verified, and 3.5-D2
-  (infinite-dimensional) is `THEOREM_PROVED` by `GNS.inf_dim_log_generator_draft`
-  (`lake build` → 6451 jobs; `Audit.lean` → 93 `#print axioms` lines).
+  (infinite-dimensional) is `THEOREM_PROVED` by `GNS.inf_dim_log_generator` (same-term alias `GNS.inf_dim_log_generator_draft`)
+  (`lake build` → 6451 jobs; `Audit.lean` → 94 `#print axioms` lines).
   `audit/axioms.txt` records `gate: PASS` with no `sorryAx` and no custom
   `axiom`.
 - Part IV (`04_palomar/`) is an independent submission package pointing at

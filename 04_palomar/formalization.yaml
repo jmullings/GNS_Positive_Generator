@@ -1,53 +1,92 @@
-schema: palomar-formalization-v1
-package: gns-positive-generator
-section: "3.5"
-challenge: Challenge.lean
-solution: Solution.lean
-comparator: comparator.json
-status: THEOREM_PROVED
-theorem_proved_claimed: true
-theorem_names:
-  - GNS.gns_cauchy_schwarz
-  - GNS.gns_null_iff_orthogonal
-  - GNS.gns_dominated_form_vanishes_right
-  - GNS.gns_dominated_form_bounded
-  - GNS.rieszContraction_inner
-  - GNS.rieszContraction_isSelfAdjoint
-  - GNS.rieszContraction_norm_le_one
-  - GNS.rieszContraction_bounds
-  - GNS.inf_dim_log_generator
-  - GNS.FiniteDim.logGenerator_isHermitian
-  - GNS.FiniteDim.logGenerator_eigenvalues_nonneg
-  - GNS.FiniteDim.expSemigroup_eq_spectralPow
-  - GNS.FiniteDim.expSemigroup_zero
-  - GNS.FiniteDim.expSemigroup_add
-  - GNS.FiniteDim.expSemigroup_isHermitian
-  - GNS.FiniteDim.expSemigroup_contraction_eigenvalues
-  - GNS.FiniteDim.expSemigroup_strongly_continuous_zero
-permitted_axioms:
-  - propext
-  - Quot.sound
-  - Classical.choice
-toolchain: leanprover/lean4:v4.38.0-rc2
-mathlib_commit: 7676f2d695a1d678c07961ef96dcc9ed426f69b4
-clay_mass_gap_claimed: false
-notes: >-
-  The 17 theorem statements of 3.5-A/B/C/D1/D2 are kernel-verified: `lake build`
-  in `../03_lean4` completed successfully (6451 jobs, targets GNSGenerator +
-  Audit) and `Audit.lean` reports 93 `#print axioms` queries whose only axioms
-  are `propext`, `Classical.choice`, `Quot.sound` plus two Lean 4.38
-  `module`-private Mathlib `Prop` proof references (`dist_nonneg'✝`,
-  `ContinuousLinearMap.uniformity_eq_seminorm✝`), with no `sorryAx` and no
-  custom axiom. The 8 theorems of Gate 3.5-D1 (FiniteDim) are now included in
-  the Palomar theorem list and carry status FINITE_DIMENSIONAL_PROVEN. Gate
-  3.5-D2 is THEOREM_PROVED (`GNS.inf_dim_log_generator_draft`, module
-  `GNSGenerator.InfDimLogGeneratorDraft`, specification
-  `GNS.InfDimLogGeneratorStatement` in `GNSGenerator.InfiniteDimensionalGenerator`),
-  and 3.5-A/B/C/D2 are THEOREM_PROVED. Gate 3.5-F (Yang-Mills reflection
-  positivity / identification) and gate 3.5-G (4D Osterwalder-Schrader
-  continuum reconstruction and mass gap) remain NOT_ESTABLISHED, and
-  `clay_mass_gap_claimed` is false. The final three rows of the SPEC.md section
-  9 claim matrix (Yang-Mills reflection positivity, identification with
-  Yang-Mills translations, continuum mass gap) are out of scope. Status
-  vocabulary: `THEOREM_PROVED` and `FINITE_DIMENSIONAL_PROVEN` per SPEC.md
-  section 2.1.
+version: v0.4
+
+project:
+  name: GNS Positive Generator (Section 3.5 abstract theorem)
+  description: |
+    Formalization of the abstract functional-analytic theorem of Section 3.5:
+    the GNS quotient-positive-contraction-generator construction.
+
+    Let V be a complex vector space and let q, b be Hermitian sesquilinear forms
+    on V (conjugate-linear in the first argument, linear in the second) that
+    are positive semidefinite with 0 <= b(v,v) <= q(v,v) for all v in V.
+
+    3.5-A: Cauchy-Schwarz for q identifies the null space N_q = {v : q(v,v) = 0}
+    with the radical of q, so q descends to a positive-definite inner product on
+    V / N_q whose completion H is a complex Hilbert space.
+
+    3.5-B: b descends to a well-defined Hermitian positive semidefinite form on
+    V / N_q with 0 <= b~(x,x) <= ||x||^2.
+
+    3.5-C: That descended form extends uniquely to a bounded Hermitian form on H;
+    the Riesz representation theorem yields a unique bounded operator A with
+    A = A*, 0 <= A <= I and ||A|| <= 1.
+
+    3.5-D: Assuming A is injective on H, functional calculus gives a densely
+    defined nonnegative self-adjoint generator H = -log A on a dense core, and
+    S(t) = exp(-tH) = A^t (t >= 0) is a strongly continuous semigroup of
+    self-adjoint contractions with S(0) = I, S(s+t) = S(s)S(t) and S(1) = A.
+
+    The finite-dimensional case (3.5-D1) is proved via the matrix spectral
+    theorem.  The theorem is an abstract functional-analytic statement: no
+    four-dimensional continuum Yang-Mills theory is constructed, reflection
+    positivity for Yang-Mills measures is not established, the operator A is
+    not identified with physical Yang-Mills time translations, and no Clay
+    Millennium mass gap is claimed.
+  authors:
+    - Jason Mullings
+  license: MIT
+  responsible_maintainers:
+    - Jason Mullings
+
+classification:
+  arxiv:
+    - math-ph
+    - math.FA
+  msc2020:
+    - "46C05"
+    - "47A60"
+    - "46L45"
+
+automation:
+  methods:
+    - method: copilot
+      details: >-
+        The Lean 4 formalization, audit scripts and submission packaging were
+        developed with AI assistance (GitHub Copilot) under human direction and
+        review; the repository maintainer is responsible for the submission.
+
+review:
+  status: author-verified
+  notes: >-
+    Not peer reviewed. The 17 compared statements are kernel-checked with
+    `lake build` and audited with `#print axioms` (only propext,
+    Classical.choice and Quot.sound); Palomar mechanical verification is
+    pending.
+
+sources:
+  - title: >-
+      GNS quotient-positive contraction-generator theorem (Section 3.5 of the
+      project specification; repository README, docs statement)
+    type: original-proof
+    relationship: other
+    contributors:
+      - name: GNS Positive Generator contributors
+        role: author
+  - title: >-
+      PalomarRegistry/PalomarSubmission verification policy and submission
+      interface
+    type: web discussion
+    relationship: background
+  - title: >-
+      The Lean 4 proof assistant and Mathlib (analysis, inner product spaces,
+      continuous functional calculus, matrices)
+    type: book
+    relationship: background
+  - title: >-
+      SPEC.md — project specification, status vocabulary and claim matrix
+    type: other
+    relationship: background
+  - title: >-
+      docs/submission_provenance.md — provenance and Palomar packaging notes
+    type: other
+    relationship: background
