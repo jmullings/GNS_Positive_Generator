@@ -37,7 +37,7 @@
         "require_sha256": true
       },
       "evidence": [
-        "41116b4472bccf649181c0d3ee33d32974e94f6873594379dd1653685dbd14d0"
+        "ba5ca6ca9ab47914c753da31f84ed21f0bac0758113a72000350d09c00bc28c3"
       ]
     },
     "SCRO-GNS-02": {
@@ -166,9 +166,9 @@
         "invalid_incorrectly_accepted": 0
       },
       "evidence": [
-        "41116b4472bccf649181c0d3ee33d32974e94f6873594379dd1653685dbd14d0",
-        "ffb8dbe8bb52cc0e1693d51f7d1678da6f0416ee33ac2167de4caf9d217ae219",
-        "6dc2e010d61a3fbfffa394aa399ed076599cf9fc32cd1644fb356e3d7b132666"
+        "ba5ca6ca9ab47914c753da31f84ed21f0bac0758113a72000350d09c00bc28c3",
+        "6296f6a3d8c904e79d675685892625c51172881437d2c5893fe93431fc24cc28",
+        "262ef6567860ca2cef8af896c9826fabed773a5830d632e6ac2a771753bd19eb"
       ]
     }
   }

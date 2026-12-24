@@ -1,7 +1,7 @@
 {
   "schema": "gns-finite-diagnostic-v1",
-  "run_id": "7ba2e880-bfcd-460d-a9a4-8fdaa02ee314",
-  "source_commit": "d839094ae32948b4efd8d8a09d09cb9235bdb5e9",
+  "run_id": "3eb1f420-e3f2-4ef4-a104-a946288f1fc5",
+  "source_commit": "9bd2af7fa43640d79d181e399fb2fa103b6ad66d",
   "seed": 20261224,
   "dimensions": {
     "dim_V": 10,

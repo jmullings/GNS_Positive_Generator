@@ -1,7 +1,7 @@
 {
   "schema": "scro-gns-certificate-v1",
   "validator_version": "1.0.0",
-  "source_commit": "d839094ae32948b4efd8d8a09d09cb9235bdb5e9",
+  "source_commit": "9bd2af7fa43640d79d181e399fb2fa103b6ad66d",
   "script_sha256": "95ba58ef953fd9924fc2ab0270096145223fa4a08173cc97ea637c4d892978a5",
   "config_hash": "dbf1847b4e5b758fa62c7466666da3a5ff2e152ab3bc529763951c6925284f12",
   "seed": 20261224,
@@ -40,5 +40,5 @@
     "cond_scaled_op_tol": 2.828427124746191e-10,
     "cond_scaled_iso_tol": 2.828427124746191e-10
   },
-  "certificate_sha256": "41116b4472bccf649181c0d3ee33d32974e94f6873594379dd1653685dbd14d0"
+  "certificate_sha256": "ba5ca6ca9ab47914c753da31f84ed21f0bac0758113a72000350d09c00bc28c3"
 }
