@@ -24,3 +24,26 @@ python3 scripts/make_manifest.py
 python3 scripts/verify_hashes.py
 python3 scripts/check_claim_matrix.py
 ```
+
+## `source_commit`
+
+Every artifact embeds `source_commit`, resolved at run time from `git rev-parse
+HEAD`. Because an artifact can only record a commit that already exists, the
+pipeline is reproducible but not self-consistent on the very first pass: commit
+the code, run the pipeline, then commit the artifacts. `source_commit` is
+therefore the commit whose *sources* produced the artifacts, which is one commit
+behind the commit that adds them.
+
+`02_scro/validators/validate_scro.py` and the negative controls in
+`01_naive_computational/gns_finite_model.py` enforce that the diagnostic,
+certificate, and audit layers all agree on the same `source_commit`; a mismatch
+is reported as `stale_source_commit`. To check a checkout, compare the
+embedded value against the parent of the commit that last touched the
+artifacts:
+
+```
+git log -2 --format='%H %s' -- artifacts/gns_project_report.json
+```
+
+The recorded value is a real 40-character SHA; `UNCOMMITTED_STANDALONE` only
+appears when the tree is not under version control.
