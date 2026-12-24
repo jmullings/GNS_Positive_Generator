@@ -225,7 +225,8 @@ def panel_mechanics(ax, diag):
         if m in (4, 128):
             ax.annotate(f"{e:.1e}", (m, e), textcoords="offset points", xytext=(0, 7),
                         fontsize=6.5, color="#1b6e53", ha="center")
-    ax.set_xlabel("M (series terms)  |  t (time)  |  scale lambda", fontsize=8.5)
+    ax.set_xlabel("x-axis: M (terms) / t (time) / |lambda|  —  three mechanisms on one log scale",
+                  fontsize=8.0)
     ax.set_ylabel("Frobenius / operator error", fontsize=8.5)
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(loc="lower left", fontsize=7.0, frameon=False)
@@ -269,14 +270,19 @@ def panel_defects(ax, diag, audit):
         ("K min eig (indefinite)", raw("indefinite_gram_matrix", "raw_min_eig_K", 0.35)),
         ("cond(K) (singular support)", raw("ill_conditioned_support_basis", "cond_support_K", 1e8)),
     ]
-    y = np.arange(len(defects))[::-1] + len(ns)
+    # place the defect chips in a dedicated band *above* the curves so they never
+    # collide with the plotted trajectories, and bound the band in log space
+    lo = min(min(dist), min(bval)) / 3
+    hi = max(max(dist), max(bval)) * 2.5
+    ax.set_ylim(lo, hi * 30.0)
     top = ax.get_ylim()[1]
-    ypos = [top * (0.5 ** (k + 1)) for k in range(len(defects))]
+    ypos = [top * (0.55 ** (k + 1)) for k in range(len(defects))][::-1]
     for yi, (lab, val) in zip(ypos, defects):
-        ax.scatter(ns[0], yi, marker="x", s=55, color="#d95f02", zorder=4)
-        ax.text(ns[0] * 1.6, yi, f"{lab}: {val:.2g}", fontsize=7.0, color="#b8520a",
-                va="center")
-    ax.set_ylim(min(min(dist), min(bval)) / 3, top * 1.5)
+        ax.scatter(ns[0], yi, marker="x", s=55, color="#d95f02", zorder=4,
+                   clip_on=False)
+        ax.text(ns[0] * 1.45, yi, f"{lab}: {val:.3g}", fontsize=6.8, color="#b8520a",
+                va="center", zorder=5)
+        ax.axhline(yi, color="#f0c9a8", lw=0.5, ls=":", zorder=0)
 
     cv = audit.get("certificate_validation", {})
     valid = cv.get("valid_certificates", {})
