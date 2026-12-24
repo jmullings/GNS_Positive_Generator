@@ -592,7 +592,7 @@ essentially self-adjoint, nor that $D$ equals the full domain of the spectral
 operator $-\log A$. Likewise, $(S(t))_{t\ge 0}$ is a contraction semigroup,
 not in general a unitary group. In standard semigroup theory the full
 generator $G$ of $S(t)=A^t$ is the closed operator $\log A$ with domain
-$D(G)=\{x\in\HH:\int_{(0,1]}!\,|\log\lambda|^2\,d\mu_x(\lambda)<\infty\}$
+$D(G)=\{x\in\HH:\int_{(0,1]}|\log\lambda|^2\,d\mu_x(\lambda)<\infty\}$
 (equivalently $H=-\log A\ge 0$); $D=\ran(A)$ is a core, since spectral
 truncations supported on $[1/n,1]$ approximate vectors in $D(H)$ in the graph
 norm, so the closure $\overline{H_D}=-\log A$ holds mathematically. This
@@ -892,7 +892,7 @@ Table~\ref{tab:lean-mods}.
 \lean{DominatedForm.lean} & 3.5-B & \lean{gns_dominated_diag_null}, \lean{gns_dominated_form_vanishes_right/left}, \lean{descendedForm}\\
 \lean{Completion.lean} & 3.5-C & \lean{gns_dominated_form_bounded}, \lean{extendedDualMap}, \lean{extendedForm}, \lean{extendedForm_bounded}\\
 \lean{RieszOperator.lean} & 3.5-C & \lean{rieszContraction}, \lean{_inner}, \lean{_isSelfAdjoint}, \lean{_norm_le_one}, \lean{_bounds}\\
-\lean{FiniteDimensionalGenerator.lean} & 3.5-D1 & 8 \lean{FiniteDim.*} theorems (Remark~\ref{thm:findim})\\
+\lean{FiniteDimensionalGenerator.lean} & 3.5-D1 & 8 \lean{GNS.FiniteDim.*} theorems (Remark~\ref{thm:findim})\\
 \lean{LogGeneratorEstimates.lean} & 3.5-D2 & \lean{bound_rpow_sub}, \lean{isPositive_of}, \lean{spectrum_subset_Icc_of_positive}\\
 \lean{InfiniteDimensionalGenerator.lean} & 3.5-D2 & \lean{InfDimLogGeneratorStatement} (\texttt{Prop} specification)\\
 \lean{InfDimLogGeneratorDraft.lean} & 3.5-D2 & \lean{cfc_rpow_*}, \lean{rangeLogGenerator_*}, \lean{inf_dim_log_generator} (\lean{_draft} alias)\\
@@ -909,7 +909,7 @@ The full build \texttt{cd 03\_lean4 \&\& lake build} (default targets
 \texttt{\#print axioms} queries (68-declaration base inventory at lines~12--79
 plus 25 Gate~3.5-D2 queries and the canonical-name alias at lines~85--112),
 recorded in \texttt{03\_lean4/audit/axioms.txt} (\texttt{gate: PASS},
-SHA-256 \texttt{307f14c3aa2c79e3...a5f69c24}):
+SHA-256 \texttt{0842082a387c1b09...2bb61f50}):
 \begin{itemize}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{Zero \lean{sorryAx}}, \textbf{zero custom axioms}, and
   \textbf{zero \lean{native_decide} / \lean{Lean.ofReduceBool}}.
@@ -1239,8 +1239,8 @@ cd .. && ./scripts/verify_lean.sh
 # see Section 9.2 for the resolved Challenge.lean / Solution.lean layout)
 ./04_palomar/scripts/check.sh
 
-# Re-verify SCRO primary certificate sidecar
-shasum -a 256 -c 02_scro/certificates/primary_certificate.json.sha256
+# Re-verify SCRO primary certificate sidecar (sidecar names a relative path)
+(cd 02_scro/certificates && shasum -a 256 -c primary_certificate.json.sha256)
 \end{verbatim}
 \newpage
 

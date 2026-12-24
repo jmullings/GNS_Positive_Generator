@@ -25,6 +25,20 @@ python3 scripts/verify_hashes.py
 python3 scripts/check_claim_matrix.py
 ```
 
+## Palomar submission
+
+- Submission ID: `fchw8zufi6i8`
+- Repository / commit: `jmullings/GNS_Positive_Generator` @
+  `d7c1e03b13cdb7640386078cd27038ae3fb795b7`
+- Requested paths: `project_path = 03_lean4`,
+  `comparator_config_path = comparator.json`,
+  `formalization_metadata_path = 04_palomar/formalization.yaml`
+- Status at time of record: `verifying`; Palomar verification run
+  `51642926144` (`queued`). Not ratified and not peer reviewed.
+- The verification tag `palomar-verify-…` and proof gist were deleted after
+  intake (`proof_consumed: true`); no submission tokens are recorded here.
+- Status is polled with the bearer token held out-of-tree, never committed.
+
 ## `source_commit`
 
 Every artifact embeds `source_commit`, resolved at run time from `git rev-parse

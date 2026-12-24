@@ -180,7 +180,7 @@ print(f'GNS-A1..A6 Status: {report[\"status\"]} (Gates passed: {report[\"metrics
 
 ### 4. Re-Verify the Primary Certificate Hash
 ```bash
-shasum -a 256 -c 02_scro/certificates/primary_certificate.json.sha256
+(cd 02_scro/certificates && shasum -a 256 -c primary_certificate.json.sha256)
 ```
 
 ---
@@ -221,12 +221,12 @@ Read-only provenance links to the formal layers; these do **not** change the
 `3.5-E` status (`SCRO_CERTIFIED`, `scope: FINITE_DIMENSIONAL_ONLY`,
 `theorem_proved: false`) and are not a Lean proof of SCRO execution:
 
-- [`../03_lean4/audit/axioms.txt`](../03_lean4/audit/axioms.txt) — 93
+- [`../03_lean4/audit/axioms.txt`](../03_lean4/audit/axioms.txt) — 94
   `#print axioms` queries from the 6451-job build, zero `sorryAx`, zero custom
-  axioms; SHA-256 `307f14c3aa2c79e3eb71f190350a37f059d55dc0f4bfc915d91f40afa5f69c24`.
-- [`../04_palomar/comparator.json`](../04_palomar/comparator.json) — Palomar
+  axioms; SHA-256 `0842082a387c1b09ec46ba9bb6ad60fbbce435e0de789d3bb4fe30412bb61f50`.
+- [`../03_lean4/comparator.json`](../03_lean4/comparator.json) — Palomar
   theorem list (17 theorems covering 3.5-A/B/C/D1/D2); SHA-256
-  `26cc112b805c316892158054953b0737968e12d38ff9e03766a7003e05be21ec`.
+  `03baabe692f62776386c0b9c35128b7145d9e2af782af2f2c80da9143738beb3`.
 
 ---
 
