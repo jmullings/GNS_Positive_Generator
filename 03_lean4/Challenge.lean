@@ -1,14 +1,36 @@
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.Completion
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Real.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.UniformField
+
+attribute [-instance] instCommCStarAlgebraComplex
+
 
 /-!
 # Palomar challenge statement (Section 3.5)
 
 Self-contained statement surface for the GNS quotient–positive contraction–
 logarithmic generator theorem.  The definitions are copied verbatim from
-`GNSGenerator` so the challenge imports only Mathlib; the 17 compared theorems
-are stated with `sorry`.
+`GNSGenerator`; the challenge imports the same Mathlib module subset as the
+development and suppresses the `CommCStarAlgebra` instance on `ℂ` so that
+typeclass instance paths in the 17 compared statements match `Solution`.  The
+17 compared theorems are stated with `sorry`.
 -/
 
 open scoped ComplexOrder Matrix Topology
@@ -17,6 +39,9 @@ open Filter
 namespace GNS
 
 @[expose] public section
+
+section
+
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 
@@ -566,6 +591,12 @@ noncomputable def rieszContraction (q b : PSDHermitianForm V)
     (InnerProductSpace.toDual ℂ (GNSHilbert q)).symm.continuous.comp
       (extendedDualMap q b hdom).continuous
 
+
+
+public section
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+
 /-- Defining Riesz identity: `⟪A x, y⟫_ℂ = b̂(x, y)`. -/
 theorem rieszContraction_inner (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x y : GNSHilbert q) :
@@ -690,5 +721,3 @@ theorem expSemigroup_strongly_continuous_zero
 end FiniteDim
 
 end
-
-end GNS

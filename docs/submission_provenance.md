@@ -42,7 +42,7 @@ python3 scripts/check_claim_matrix.py
     checkout root, not against `project_path`. The file is committed at
     `03_lean4/comparator.json`, so the option must be that
     repository-relative path.
-- Attempt 2 — Verification requested (in progress):
+- Attempt 2 — Settlement: `changes-required` (not ratified, not peer reviewed).
   - Submission ID: `9xr4i6wgtean`
   - Repository / commit: `jmullings/GNS_Positive_Generator` @
     `b95a0453d8c6b3ff94167c508b67b3a8452b85c0`
@@ -50,11 +50,32 @@ python3 scripts/check_claim_matrix.py
     `comparator_config_path = 03_lean4/comparator.json`,
     `formalization_metadata_path = 04_palomar/formalization.yaml`
   - Intake source preflight: `pass` (15/15 files). Verification run
-    `51652233242` queued on `PalomarRegistry/PalomarSubmission`.
-  - All proof sources, the Comparator configuration, and the metadata are
-    unchanged; only the option path is corrected.
+    `51652233242` completed `execute` successfully (`lake build` and
+    `Audit.lean` passed inside the sandbox) but failed at the Comparator:
+    "lake comparator rejected the project".
   - Relationship value is the canonical `maintainer` (the prose label used by
     the reusable workflow `options` JSON is not accepted by `POST /api/submit`).
+  - Cause: `Challenge.lean` imported all of `Mathlib`, so `ℂ` carried the
+    `CommCStarAlgebra` instance (`instCommCStarAlgebraComplex`). Its
+    `toNormedCommRing` projection took priority over `NormedField`'s, making
+    the elaborated statement of `GNS.rieszContraction_inner` (and the other
+    compared theorems) use a different typeclass instance path than
+    `Solution`, which imports only the `GNSGenerator` module subset.
+  - Fix: `03_lean4/Challenge.lean` now imports the same narrowed Mathlib module
+    list as `GNSGenerator`, suppresses `instCommCStarAlgebraComplex`
+    (`attribute [-instance]`), and splits the declarations and theorem
+    statements into sections so both elaborate under the same instance path.
+    `#check` with `pp.all` over all 17 Comparator theorems produces output
+    identical to `Solution`.
+- Attempt 3 — Verification requested (in progress):
+  - Repository / commit: `jmullings/GNS_Positive_Generator` @
+    the commit that fixes the Challenge instance paths (see `git log`).
+  - Requested paths: `project_path = 03_lean4`,
+    `comparator_config_path = 03_lean4/comparator.json`,
+    `formalization_metadata_path = 04_palomar/formalization.yaml`
+  - No proof source, Comparator configuration, or metadata under
+    `03_lean4/GNSGenerator/`, `Solution.lean`, or `04_palomar/` changed; only
+    `03_lean4/Challenge.lean` (statement elaboration) was corrected.
 - In every attempt the verification tag `palomar-verify-…` and proof gist
   were deleted after intake (`proof_consumed: true`); no submission tokens
   are recorded here.
