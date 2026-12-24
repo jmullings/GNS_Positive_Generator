@@ -293,14 +293,17 @@ gns-positive-generator/
 │   ├── lakefile.toml
 │   ├── lean-toolchain
 │   ├── GNSGenerator/
-│   │   ├── Basic.lean
+│   │   ├── Definitions.lean
 │   │   ├── CauchySchwarz.lean
+│   │   ├── NullSpace.lean
 │   │   ├── Quotient.lean
-│   │   ├── FormDescent.lean
-│   │   ├── RieszContraction.lean
+│   │   ├── DominatedForm.lean
+│   │   ├── Completion.lean
+│   │   ├── RieszOperator.lean
 │   │   ├── FiniteDimensionalGenerator.lean
-│   │   └── SpectralGenerator.lean
+│   │   └── InfiniteDimensionalGenerator.lean
 │   ├── GNSGenerator.lean
+│   ├── Audit.lean
 │   ├── README.md
 │   └── audit/
 │       ├── axioms.txt
@@ -909,17 +912,21 @@ GNS_Positive_Generator/
 │   ├── certificates/
 │   └── reports/
 │
-├── lean/                      # Part 3: Authoritative formal proof
-│   ├── lakefile.lean
+├── 03_lean4/                  # Part 3: Authoritative formal proof
+│   ├── lakefile.toml
 │   ├── lean-toolchain
-│   └── GNS/
-│       ├── Basic.lean
+│   ├── GNSGenerator.lean
+│   ├── Audit.lean
+│   └── GNSGenerator/
+│       ├── Definitions.lean
+│       ├── CauchySchwarz.lean
+│       ├── NullSpace.lean
 │       ├── Quotient.lean
-│       ├── FormDescent.lean
-│       ├── RieszContraction.lean
-│       ├── PositiveGeneratorFinite.lean
-│       ├── PositiveGenerator.lean
-│       └── Main.lean
+│       ├── DominatedForm.lean
+│       ├── Completion.lean
+│       ├── RieszOperator.lean
+│       ├── FiniteDimensionalGenerator.lean
+│       └── InfiniteDimensionalGenerator.lean
 │
 ├── palomar/                   # Part 4: Submission package
 │   ├── Challenge.lean
@@ -941,10 +948,10 @@ The theorem to formalize is the abstract GNS/operator result, divided into four 
 
 | Section | Mathematical result                                                                                         | Placement                |
 | ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 3.5-A   | PSD sesquilinear form, null space, quotient inner product and completion                                    | `Quotient.lean`          |
-| 3.5-B   | The dominated positive form descends to the quotient                                                        | `FormDescent.lean`       |
-| 3.5-C   | Riesz representation gives a bounded, self-adjoint positive contraction                                     | `RieszContraction.lean`  |
-| 3.5-D   | Under the appropriate injectivity condition, construct \\(H=-\log A\\) and establish the semigroup relation | `PositiveGenerator.lean` |
+| 3.5-A   | PSD sesquilinear form, null space, quotient inner product and completion                                    | `Definitions.lean`, `CauchySchwarz.lean`, `NullSpace.lean`, `Quotient.lean`, `Completion.lean` |
+| 3.5-B   | The dominated positive form descends to the quotient                                                        | `DominatedForm.lean`     |
+| 3.5-C   | Riesz representation gives a bounded, self-adjoint positive contraction                                     | `RieszOperator.lean`     |
+| 3.5-D   | Under the appropriate injectivity condition, construct \\(H=-\log A\\) and establish the semigroup relation | `FiniteDimensionalGenerator.lean` (3.5-D1), `InfiniteDimensionalGenerator.lean` (3.5-D2, statement only) |
 
 There is one important mathematical distinction to preserve in the theorem statement:
 
