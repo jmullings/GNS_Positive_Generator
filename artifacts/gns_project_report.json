@@ -1,8 +1,8 @@
 {
   "schema": "gns-project-report-v1",
-  "run_id": "1311bb8a-8249-4b51-bd99-19bd34626384",
-  "timestamp_utc": "2026-12-24T10:54:47Z",
-  "wall_time_s": 0.0748,
+  "run_id": "b73caf57-1459-441c-a7b1-5ea576a6d239",
+  "timestamp_utc": "2026-12-24T10:55:00Z",
+  "wall_time_s": 0.0617,
   "project_status": "FINITE_DIAGNOSTIC",
   "theorem_scope": "FINITE_DIMENSIONAL_COMPUTATIONAL_ONLY",
   "computational_status": "FINITE_DIAGNOSTIC",
@@ -11,7 +11,7 @@
   "palomar_status": "THEOREM_PROVED_FOR_3_5_ABC",
   "ym_bridge_status": "NOT_ESTABLISHED",
   "clay_mass_gap_claimed": false,
-  "source_commit": "35c498f5d21fc3216919efcb63c2b6b1663a46bb",
+  "source_commit": "d839094ae32948b4efd8d8a09d09cb9235bdb5e9",
   "command_line": [
     "01_naive_computational/gns_finite_model.py",
     "--with-scro",
@@ -58,8 +58,8 @@
   ],
   "part_1_naive_computational": {
     "schema": "gns-finite-diagnostic-v1",
-    "run_id": "1311bb8a-8249-4b51-bd99-19bd34626384",
-    "source_commit": "35c498f5d21fc3216919efcb63c2b6b1663a46bb",
+    "run_id": "b73caf57-1459-441c-a7b1-5ea576a6d239",
+    "source_commit": "d839094ae32948b4efd8d8a09d09cb9235bdb5e9",
     "seed": 20261224,
     "dimensions": {
       "dim_V": 10,
@@ -465,7 +465,7 @@
           "require_sha256": true
         },
         "evidence": [
-          "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd"
+          "41116b4472bccf649181c0d3ee33d32974e94f6873594379dd1653685dbd14d0"
         ]
       },
       "SCRO-GNS-02": {
@@ -594,9 +594,9 @@
           "invalid_incorrectly_accepted": 0
         },
         "evidence": [
-          "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd",
-          "f409739f7d3c216e2da7cab88dbd9c7736437ccec7908a4ac2cdbe959c0b9286",
-          "b7c1d77e2f24de5792e15af2a30867483ad5363b8f15aa65fc464fc212ffbd2f"
+          "41116b4472bccf649181c0d3ee33d32974e94f6873594379dd1653685dbd14d0",
+          "ffb8dbe8bb52cc0e1693d51f7d1678da6f0416ee33ac2167de4caf9d217ae219",
+          "6dc2e010d61a3fbfffa394aa399ed076599cf9fc32cd1644fb356e3d7b132666"
         ]
       }
     },
@@ -618,7 +618,7 @@
     "primary_certificate": {
       "schema": "scro-gns-certificate-v1",
       "validator_version": "1.0.0",
-      "source_commit": "35c498f5d21fc3216919efcb63c2b6b1663a46bb",
+      "source_commit": "d839094ae32948b4efd8d8a09d09cb9235bdb5e9",
       "script_sha256": "95ba58ef953fd9924fc2ab0270096145223fa4a08173cc97ea637c4d892978a5",
       "config_hash": "dbf1847b4e5b758fa62c7466666da3a5ff2e152ab3bc529763951c6925284f12",
       "seed": 20261224,
@@ -657,7 +657,7 @@
         "cond_scaled_op_tol": 2.828427124746191e-10,
         "cond_scaled_iso_tol": 2.828427124746191e-10
       },
-      "certificate_sha256": "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd"
+      "certificate_sha256": "41116b4472bccf649181c0d3ee33d32974e94f6873594379dd1653685dbd14d0"
     }
   },
   "sha256_manifest": {
@@ -666,6 +666,6 @@
     "K_sha256": "9e82c4893c88eece39cf15fb38031b57ad402baf0103a077cd8f76055b0e8133",
     "B_sha256": "f3ca821b23ac68e268c6bf008c2a21c47d39da37c2ff8157f4b1b8f304a41b7b",
     "C_sha256": "002528c433dbf649f1f9175b670e62900e62a0279e3f8b4efb729dd1e07ea7dd",
-    "primary_certificate_sha256": "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd"
+    "primary_certificate_sha256": "41116b4472bccf649181c0d3ee33d32974e94f6873594379dd1653685dbd14d0"
   }
 }
