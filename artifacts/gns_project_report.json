@@ -1,22 +1,24 @@
 {
   "schema": "gns-project-report-v1",
-  "run_id": "ed299ad4-7644-4f99-a267-b74e2219b041",
-  "timestamp_utc": "2026-12-24T10:39:16Z",
-  "wall_time_s": 0.0883,
+  "run_id": "1311bb8a-8249-4b51-bd99-19bd34626384",
+  "timestamp_utc": "2026-12-24T10:54:47Z",
+  "wall_time_s": 0.0748,
   "project_status": "FINITE_DIAGNOSTIC",
   "theorem_scope": "FINITE_DIMENSIONAL_COMPUTATIONAL_ONLY",
   "computational_status": "FINITE_DIAGNOSTIC",
   "scro_status": "SCRO_CERTIFIED",
-  "lean_status": "NOT_RUN",
-  "palomar_status": "NOT_RUN",
+  "lean_status": "PROVEN",
+  "palomar_status": "THEOREM_PROVED_FOR_3_5_ABC",
   "ym_bridge_status": "NOT_ESTABLISHED",
   "clay_mass_gap_claimed": false,
-  "source_commit": "UNCOMMITTED_STANDALONE",
+  "source_commit": "35c498f5d21fc3216919efcb63c2b6b1663a46bb",
   "command_line": [
     "01_naive_computational/gns_finite_model.py",
     "--with-scro",
     "--out",
-    "artifacts/gns_project_report.json"
+    "artifacts/gns_project_report.json",
+    "--cert-out",
+    "02_scro/certificates/primary_certificate.json"
   ],
   "exit_status": 0,
   "toolchain": {
@@ -27,7 +29,7 @@
   },
   "reproducibility": {
     "script_path": "gns_finite_model.py",
-    "script_sha256": "0c92cbd682531f5297d1a5f84aa774f8fe9222517b875930a276f1971f8996be",
+    "script_sha256": "95ba58ef953fd9924fc2ab0270096145223fa4a08173cc97ea637c4d892978a5",
     "input_config_hash": "dbf1847b4e5b758fa62c7466666da3a5ff2e152ab3bc529763951c6925284f12",
     "seed": 20261224,
     "independently_reproduced": false
@@ -41,8 +43,10 @@
     "3.5-E_scro_computational_certificate": "SCRO_CERTIFIED",
     "3.5-F_ym_euclidean_time_identification": "NOT_ESTABLISHED",
     "3.5-G_4d_os_reconstruction": "NOT_ESTABLISHED",
-    "lean_formalization_3_5_A_to_D": "NOT_RUN",
-    "palomar_registration": "NOT_RUN"
+    "lean_formalization_3_5_A_to_C": "PROVEN",
+    "lean_formalization_3_5_D1_finite_dim": "FINITE_DIMENSIONAL_PROVEN",
+    "lean_formalization_3_5_D2_infinite_dim": "NOT_ESTABLISHED",
+    "palomar_registration": "THEOREM_PROVED_FOR_3_5_ABC"
   },
   "explicit_exclusions": [
     "Does not prove Yang-Mills reflection positivity.",
@@ -54,8 +58,8 @@
   ],
   "part_1_naive_computational": {
     "schema": "gns-finite-diagnostic-v1",
-    "run_id": "ed299ad4-7644-4f99-a267-b74e2219b041",
-    "source_commit": "UNCOMMITTED_STANDALONE",
+    "run_id": "1311bb8a-8249-4b51-bd99-19bd34626384",
+    "source_commit": "35c498f5d21fc3216919efcb63c2b6b1663a46bb",
     "seed": 20261224,
     "dimensions": {
       "dim_V": 10,
@@ -461,7 +465,7 @@
           "require_sha256": true
         },
         "evidence": [
-          "a557b15a1e70a5ff73c0335e7a068e8eaf8d921f81a756b63f7ce1bdd1450b74"
+          "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd"
         ]
       },
       "SCRO-GNS-02": {
@@ -590,9 +594,9 @@
           "invalid_incorrectly_accepted": 0
         },
         "evidence": [
-          "a557b15a1e70a5ff73c0335e7a068e8eaf8d921f81a756b63f7ce1bdd1450b74",
-          "c6322b715045e7cd2fd1113ba3767f1a8155babf3763243a8e8572feba685cfd",
-          "4800331d26c1c9ff945f351ff9881df1d0e2596f3d531fbc0e2dcd3e32f310fa"
+          "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd",
+          "f409739f7d3c216e2da7cab88dbd9c7736437ccec7908a4ac2cdbe959c0b9286",
+          "b7c1d77e2f24de5792e15af2a30867483ad5363b8f15aa65fc464fc212ffbd2f"
         ]
       }
     },
@@ -614,8 +618,8 @@
     "primary_certificate": {
       "schema": "scro-gns-certificate-v1",
       "validator_version": "1.0.0",
-      "source_commit": "UNCOMMITTED_STANDALONE",
-      "script_sha256": "0c92cbd682531f5297d1a5f84aa774f8fe9222517b875930a276f1971f8996be",
+      "source_commit": "35c498f5d21fc3216919efcb63c2b6b1663a46bb",
+      "script_sha256": "95ba58ef953fd9924fc2ab0270096145223fa4a08173cc97ea637c4d892978a5",
       "config_hash": "dbf1847b4e5b758fa62c7466666da3a5ff2e152ab3bc529763951c6925284f12",
       "seed": 20261224,
       "dimensions": {
@@ -653,15 +657,15 @@
         "cond_scaled_op_tol": 2.828427124746191e-10,
         "cond_scaled_iso_tol": 2.828427124746191e-10
       },
-      "certificate_sha256": "a557b15a1e70a5ff73c0335e7a068e8eaf8d921f81a756b63f7ce1bdd1450b74"
+      "certificate_sha256": "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd"
     }
   },
   "sha256_manifest": {
-    "script_sha256": "0c92cbd682531f5297d1a5f84aa774f8fe9222517b875930a276f1971f8996be",
+    "script_sha256": "95ba58ef953fd9924fc2ab0270096145223fa4a08173cc97ea637c4d892978a5",
     "input_config_hash": "dbf1847b4e5b758fa62c7466666da3a5ff2e152ab3bc529763951c6925284f12",
     "K_sha256": "9e82c4893c88eece39cf15fb38031b57ad402baf0103a077cd8f76055b0e8133",
     "B_sha256": "f3ca821b23ac68e268c6bf008c2a21c47d39da37c2ff8157f4b1b8f304a41b7b",
     "C_sha256": "002528c433dbf649f1f9175b670e62900e62a0279e3f8b4efb729dd1e07ea7dd",
-    "primary_certificate_sha256": "a557b15a1e70a5ff73c0335e7a068e8eaf8d921f81a756b63f7ce1bdd1450b74"
+    "primary_certificate_sha256": "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd"
   }
 }

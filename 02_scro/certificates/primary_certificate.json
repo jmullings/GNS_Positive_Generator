@@ -1,0 +1,44 @@
+{
+  "schema": "scro-gns-certificate-v1",
+  "validator_version": "1.0.0",
+  "source_commit": "35c498f5d21fc3216919efcb63c2b6b1663a46bb",
+  "script_sha256": "95ba58ef953fd9924fc2ab0270096145223fa4a08173cc97ea637c4d892978a5",
+  "config_hash": "dbf1847b4e5b758fa62c7466666da3a5ff2e152ab3bc529763951c6925284f12",
+  "seed": 20261224,
+  "dimensions": {
+    "dim_V": 10,
+    "rank_q": 6,
+    "nullity": 4
+  },
+  "input_hashes": {
+    "K_sha256": "9e82c4893c88eece39cf15fb38031b57ad402baf0103a077cd8f76055b0e8133",
+    "B_sha256": "f3ca821b23ac68e268c6bf008c2a21c47d39da37c2ff8157f4b1b8f304a41b7b",
+    "C_sha256": "002528c433dbf649f1f9175b670e62900e62a0279e3f8b4efb729dd1e07ea7dd"
+  },
+  "environment": {
+    "python_version": "3.14.10",
+    "numpy_version": "2.5.4",
+    "platform": "macOS-15.5-arm64-arm-64bit-Mach-O"
+  },
+  "scope": "FINITE_DIMENSIONAL_ONLY",
+  "status": "SCRO_CERTIFIED",
+  "theorem_proved": false,
+  "metrics_digest": {
+    "herm_residual_K": 0.0,
+    "herm_residual_B": 0.0,
+    "min_eig_A_raw": 0.2,
+    "max_eig_A_raw": 0.999999999999999,
+    "H_min_eig_raw": 9.992007221626415e-16,
+    "matrix_semigroup_err": 1.5422462453571532e-16
+  },
+  "thresholds": {
+    "herm_rtol": 1e-12,
+    "psd_rtol": 1e-11,
+    "null_rtol": 1e-11,
+    "inj_tol": 1e-10,
+    "op_tol": 1e-10,
+    "cond_scaled_op_tol": 2.828427124746191e-10,
+    "cond_scaled_iso_tol": 2.828427124746191e-10
+  },
+  "certificate_sha256": "451f592d93cf256801faa70653f9ec9cd7e9baa421bf5fa8398e5278dfbfffbd"
+}
