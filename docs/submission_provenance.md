@@ -68,8 +68,9 @@ python3 scripts/check_claim_matrix.py
     `#check` with `pp.all` over all 17 Comparator theorems produces output
     identical to `Solution`.
 - Attempt 3 — Verification requested (in progress):
+  - Submission ID: `k206xdxas05e`
   - Repository / commit: `jmullings/GNS_Positive_Generator` @
-    the commit that fixes the Challenge instance paths (see `git log`).
+    `0f2a328a82ca9d47b5cc2c33dc1a9c71f3f14839`
   - Requested paths: `project_path = 03_lean4`,
     `comparator_config_path = 03_lean4/comparator.json`,
     `formalization_metadata_path = 04_palomar/formalization.yaml`
