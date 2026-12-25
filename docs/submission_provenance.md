@@ -67,16 +67,29 @@ python3 scripts/check_claim_matrix.py
     statements into sections so both elaborate under the same instance path.
     `#check` with `pp.all` over all 17 Comparator theorems produces output
     identical to `Solution`.
-- Attempt 3 — Verification requested (in progress):
+- Attempt 3 — Settlement: `changes-required` (not ratified, not peer reviewed).
   - Submission ID: `k206xdxas05e`
   - Repository / commit: `jmullings/GNS_Positive_Generator` @
     `0f2a328a82ca9d47b5cc2c33dc1a9c71f3f14839`
+  - Requested paths actually sent: `comparator_config_path =
+    03_lean4/comparator.json` only. `project_path` and
+    `formalization_metadata_path` were described above but were **not** in the
+    `POST /api/submit` body, so Palomar resolved the project against the
+    repository root (which has no Lakefile).
+  - Verification run `51672882088` failed at preparation, stage `intake`:
+    diagnostic `submission.invalid`, "project directory must contain exactly
+    one of lakefile.toml or lakefile.lean". No Lean build or Comparator run
+    occurred on Palomar for this attempt.
+  - Fix: send `project_path = "03_lean4"` and `formalization_metadata_path =
+    "04_palomar/formalization.yaml"` in the `/api/submit` JSON (all paths
+    repository-relative).
+- Attempt 4 — Verification requested.
+  - Repository / commit: `jmullings/GNS_Positive_Generator` @ `2eb37eb`
   - Requested paths: `project_path = 03_lean4`,
     `comparator_config_path = 03_lean4/comparator.json`,
     `formalization_metadata_path = 04_palomar/formalization.yaml`
-  - No proof source, Comparator configuration, or metadata under
-    `03_lean4/GNSGenerator/`, `Solution.lean`, or `04_palomar/` changed; only
-    `03_lean4/Challenge.lean` (statement elaboration) was corrected.
+  - Submission ID: recorded after intake (see the commit that adds this
+    attempt).
 - In every attempt the verification tag `palomar-verify-…` and proof gist
   were deleted after intake (`proof_consumed: true`); no submission tokens
   are recorded here.
