@@ -16,14 +16,16 @@ namespace GNS
 open scoped ComplexOrder Matrix Topology
 open Filter
 
+@[expose] public section
+
 /-! ## Gate 3.5-D1: Finite-Dimensional Logarithmic Generator
     **Milestone label:** `FINITE_DIMENSIONAL_PROVEN` (NOT infinite-dim `3.5-D`!) -/
 
 namespace FiniteDim
 
-@[expose] public section
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+universe u_1
+variable {n : Type u_1} [instFinn : Fintype n] [instDEqn : DecidableEq n]
 
 /-- Local replacement for the removed `continuous_finset_sum` Mathlib lemma. -/
 lemma cont_sum {ι α : Type*} [TopologicalSpace α] [DecidableEq ι]
@@ -186,8 +188,8 @@ theorem expSemigroup_strongly_continuous_zero
     (hcont_norm.tendsto 0).mono_left nhdsWithin_le_nhds
   rwa [h0] at hlim
 
-end
-
 end FiniteDim
+
+end
 
 end GNS

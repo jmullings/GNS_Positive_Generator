@@ -14,9 +14,10 @@ namespace GNS
 open scoped ComplexOrder Matrix Topology
 open Filter
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
 @[expose] public section
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-A(1):** Cauchy–Schwarz inequality for a PSD Hermitian sesquilinear form. -/
 theorem gns_cauchy_schwarz (q : PSDHermitianForm V) (v w : V) :
@@ -91,7 +92,6 @@ theorem gns_null_right (q : PSDHermitianForm V) {n : V} (hn : q n n = 0) (v : V)
   rw [← q.herm v n]
   have h0 : q.toFun n v = 0 := (gns_null_iff_orthogonal q n).mp hn v
   rw [h0, map_zero]
-
 
 end
 

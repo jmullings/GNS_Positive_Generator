@@ -124,7 +124,7 @@ Gate 3.5-D1 is the finite-dimensional specialization (`FINITE_DIMENSIONAL_PROVEN
 | 7 | `expSemigroup_contraction_eigenvalues` | $0 < e^{-t(-\log \lambda_i)} \le 1$ for $t \ge 0$ and $0 < \lambda_i \le 1$ |
 | 8 | `expSemigroup_strongly_continuous_zero` | $\|S(t)x - x\| \to 0$ as $t \to 0^+$ |
 
-`Solution.lean` restates each as `GNS.FiniteDim.<name>_sol` delegating to the corresponding `GNS.FiniteDim.<name>` theorem in `../03_lean4/GNSGenerator/FiniteDimensionalGenerator.lean` (no `sorry`).
+`Solution.lean` re-exports `GNSGenerator`, which provides each of these theorems under the exact `GNS.FiniteDim.<name>` names listed above (no `_sol` suffix, no `sorry`) as proved in `../03_lean4/GNSGenerator/FiniteDimensionalGenerator.lean`.
 
 ---
 

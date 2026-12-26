@@ -1,4 +1,3 @@
--- GNSGenerator/NullSpace.lean
 module
 
 public import GNSGenerator.CauchySchwarz
@@ -11,9 +10,10 @@ public import GNSGenerator.CauchySchwarz
 
 namespace GNS
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
 @[expose] public section
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-A(3):** The null space `N_q = {v ∈ V : q(v,v) = 0}` is a `ℂ`-subspace. -/
 def nullSubspace (q : PSDHermitianForm V) : Submodule ℂ V where

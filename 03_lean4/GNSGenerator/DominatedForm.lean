@@ -14,9 +14,10 @@ namespace GNS
 open scoped ComplexOrder Matrix Topology
 open Filter
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
 @[expose] public section
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-B(1):** If `0 ≤ b(v,v) ≤ q(v,v)` and `n ∈ N_q`, then `b(n,n) = 0`. -/
 lemma gns_dominated_diag_null (q b : PSDHermitianForm V)

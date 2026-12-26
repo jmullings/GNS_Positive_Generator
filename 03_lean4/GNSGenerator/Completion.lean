@@ -14,9 +14,10 @@ namespace GNS
 open scoped ComplexOrder Matrix Topology
 open Filter
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
 @[expose] public section
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-C(1):** Boundedness of `b̃` on `V ⧸ N_q` (proved *before* Riesz). -/
 theorem gns_dominated_form_bounded (q b : PSDHermitianForm V)
@@ -46,6 +47,36 @@ lemma norm_descendedFunctional_le (q b : PSDHermitianForm V)
   LinearMap.mkContinuous_norm_le ((descendedForm q b hdom).toFun x) (norm_nonneg x)
     (fun y => gns_dominated_form_bounded q b hdom x y)
 
+lemma continuous_completion_extension_add {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) :
+    Continuous (fun p : UniformSpace.Completion X × UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g (p.1 + p.2)) :=
+  UniformSpace.Completion.continuous_extension.comp continuous_add
+
+lemma continuous_completion_extension_fst {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) :
+    Continuous (fun p : UniformSpace.Completion X × UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g p.1) :=
+  UniformSpace.Completion.continuous_extension.comp continuous_fst
+
+lemma continuous_completion_extension_snd {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) :
+    Continuous (fun p : UniformSpace.Completion X × UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g p.2) :=
+  UniformSpace.Completion.continuous_extension.comp continuous_snd
+
+lemma continuous_completion_extension_smul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) (c : ℂ) :
+    Continuous (fun x : UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g (c • x)) :=
+  UniformSpace.Completion.continuous_extension.comp (continuous_const_smul c)
+
+lemma continuous_completion_extension_csmul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) (c : ℂ) :
+    Continuous (fun x : UniformSpace.Completion X =>
+      c • UniformSpace.Completion.extension g x) :=
+  (continuous_const_smul c).comp UniformSpace.Completion.continuous_extension
+
 noncomputable def extendedFunctionalQuot_lm (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x : GNSQuotient q) :
     GNSHilbert q →ₗ[ℂ] ℂ :=
@@ -53,10 +84,8 @@ noncomputable def extendedFunctionalQuot_lm (q b : PSDHermitianForm V)
   { toFun := UniformSpace.Completion.extension f
     map_add' := fun y₁ y₂ => by
       refine UniformSpace.Completion.induction_on₂ y₁ y₂
-        (isClosed_eq
-          (UniformSpace.Completion.continuous_extension.comp continuous_add)
-          ((UniformSpace.Completion.continuous_extension.comp continuous_fst).add
-           (UniformSpace.Completion.continuous_extension.comp continuous_snd)))
+        (isClosed_eq (continuous_completion_extension_add f)
+          ((continuous_completion_extension_fst f).add (continuous_completion_extension_snd f)))
         fun a c => ?_
       rw [← UniformSpace.Completion.coe_add,
         UniformSpace.Completion.extension_coe f.uniformContinuous,
@@ -65,9 +94,8 @@ noncomputable def extendedFunctionalQuot_lm (q b : PSDHermitianForm V)
       exact map_add f a c
     map_smul' := fun c y => by
       refine UniformSpace.Completion.induction_on y
-        (isClosed_eq
-          (UniformSpace.Completion.continuous_extension.comp (continuous_const_smul c))
-          ((continuous_const_smul c).comp UniformSpace.Completion.continuous_extension))
+        (isClosed_eq (continuous_completion_extension_smul f c)
+          (continuous_completion_extension_csmul f c))
         fun a => ?_
       rw [← UniformSpace.Completion.coe_smul,
         UniformSpace.Completion.extension_coe f.uniformContinuous,

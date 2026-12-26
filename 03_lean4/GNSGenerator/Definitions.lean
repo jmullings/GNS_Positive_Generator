@@ -23,18 +23,19 @@ namespace GNS
 
 @[expose] public section
 
-structure PSDHermitianForm (V : Type*) [AddCommGroup V] [Module ℂ V] where
+structure PSDHermitianForm (V : Type*) [instACV : AddCommGroup V] [instModV : Module ℂ V] where
   toFun : V →ₛₗ[starRingEnd ℂ] (V →ₗ[ℂ] ℂ)
   herm : ∀ v w, starRingEnd ℂ (toFun w v) = toFun v w
   psd : ∀ v, 0 ≤ (toFun v v).re
 
-instance {V : Type*} [AddCommGroup V] [Module ℂ V] :
+instance {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V] :
     CoeFun (PSDHermitianForm V) (fun _ => V → V → ℂ) :=
   ⟨fun q v w => q.toFun v w⟩
 
 namespace PSDHermitianForm
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+universe u_1
+variable {V : Type u_1} [instACV : AddCommGroup V] [instModV : Module ℂ V]
 
 lemma ext {q₁ q₂ : PSDHermitianForm V}
     (h : ∀ v w, q₁ v w = q₂ v w) : q₁ = q₂ := by

@@ -100,7 +100,8 @@ lemma bound_rpow_sub {lam t : ℝ} (h0 : 0 ≤ lam) (h1 : lam ≤ 1) (ht : 0 < t
 
 /-! ## Layer 2: positivity and spectral containment -/
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+universe u_1
+variable {H : Type u_1} [instNACGH : NormedAddCommGroup H] [instIPSH : InnerProductSpace ℂ H] [instCSH : CompleteSpace H]
 
 omit [CompleteSpace H] in
 lemma conj_nonneg_iff (w : ℂ) : 0 ≤ (starRingEnd ℂ) w ↔ 0 ≤ w := by

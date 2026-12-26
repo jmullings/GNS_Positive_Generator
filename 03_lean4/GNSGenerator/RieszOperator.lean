@@ -1,4 +1,3 @@
--- GNSGenerator/RieszOperator.lean
 module
 
 public import GNSGenerator.Completion
@@ -15,9 +14,12 @@ namespace GNS
 open scoped ComplexOrder Matrix Topology
 open Filter
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
 @[expose] public section
+
+universe u_1
+
+variable {V : Type u_1} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 lemma extendedForm_continuous (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) :

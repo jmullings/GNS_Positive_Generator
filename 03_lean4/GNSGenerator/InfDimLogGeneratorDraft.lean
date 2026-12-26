@@ -31,9 +31,9 @@ strictly positive multiple of the identity.
 The scalar and spectral prerequisites are supplied by
 `GNS.LogGeneratorEstimates`.
 
-All obligations are kernel-checked by `lake build` (6451 jobs, targets `GNSGenerator` + `Audit`)
-and audited by `Audit.lean` (93 `#print axioms` queries; no `sorryAx`, no custom axiom).
-(zero `sorryAx`, standard axioms plus Mathlib module-private constants).
+All obligations are kernel-checked by `lake build` (6454 jobs, targets `GNSGenerator` + `Audit`)
+and audited by `Audit.lean` (94 `#print axioms` queries; strictly
+`[propext, Classical.choice, Quot.sound]`, no `sorryAx`, no custom axiom).
 -/
 
 namespace GNS
@@ -43,7 +43,8 @@ open Filter
 
 @[expose] public section
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+universe u_1
+variable {H : Type u_1} [instNACGH : NormedAddCommGroup H] [instIPSH : InnerProductSpace ℂ H] [instCSH : CompleteSpace H]
 
 /-! ## 1. CFC power identities -/
 
@@ -688,13 +689,6 @@ theorem inf_dim_log_generator_draft :
     simp only [slope, vsub_eq_sub, sub_zero, hS0]
     rw [smul_sub, smul_sub]
     abel
-
-/-! ## 13. Canonical theorem name -/
-
-/-- Canonical Palomar theorem name for Gate 3.5-D2: the proof of
-`InfDimLogGeneratorStatement` (same term as `inf_dim_log_generator_draft`). -/
-theorem inf_dim_log_generator : InfDimLogGeneratorStatement :=
-  inf_dim_log_generator_draft
 
 end
 

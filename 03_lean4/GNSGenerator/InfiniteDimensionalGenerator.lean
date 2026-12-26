@@ -1,4 +1,3 @@
--- GNSGenerator/InfiniteDimensionalGenerator.lean
 module
 
 public import GNSGenerator.FiniteDimensionalGenerator
@@ -8,9 +7,9 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Gate 3.5-D2: infinite-dimensional logarithmic generator specification
 
 `GNS.InfDimLogGeneratorStatement` is an exact `Prop` specification. It is
-proved by `GNS.inf_dim_log_generator` (with `GNS.inf_dim_log_generator_draft`
-kept as the same-term alias) in `GNSGenerator.InfDimLogGeneratorDraft`
-(status `THEOREM_PROVED`; audited in the `Audit` target with no `sorryAx`
+proved by `GNS.inf_dim_log_generator` in `Solution` (aliasing
+`GNS.inf_dim_log_generator_draft` in `GNSGenerator.InfDimLogGeneratorDraft`;
+status `THEOREM_PROVED`; audited in the `Audit` target with no `sorryAx`
 and no custom `axiom`).
 -/
 
@@ -21,11 +20,14 @@ open Filter
 
 @[expose] public section
 
+universe u_1
+
+set_option linter.unusedVariables false in
 /-- Specification of the full infinite-dimensional Gate 3.5-D theorem.
     Notice the explicit extra hypothesis `LinearMap.ker A.toLinearMap = ⊥`
     on the **completed** Hilbert space `H` (not merely strict positivity on `V ⧸ N_q`). -/
 def InfDimLogGeneratorStatement : Prop :=
-  ∀ (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  ∀ (H : Type u_1) [instNACGH : NormedAddCommGroup H] [instIPSH : InnerProductSpace ℂ H] [instCSH : CompleteSpace H]
     (A : H →L[ℂ] H),
     IsSelfAdjoint A →
     (∀ x : H, 0 ≤ (inner ℂ x (A x)).re ∧ (inner ℂ x (A x)).re ≤ ‖x‖ ^ 2) →

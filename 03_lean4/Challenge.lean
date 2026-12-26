@@ -1,64 +1,32 @@
-module
+import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.InnerProductSpace.Completion
+import Mathlib.Analysis.InnerProductSpace.Dual
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.UniformField
 
-public import Mathlib.Analysis.Calculus.Deriv.Comp
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
-public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.InnerProductSpace.Completion
-public import Mathlib.Analysis.InnerProductSpace.Dual
-public import Mathlib.Analysis.InnerProductSpace.Positive
-public import Mathlib.Analysis.InnerProductSpace.StarOrder
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.Real.Spectrum
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Topology.Algebra.UniformField
-
-attribute [-instance] instCommCStarAlgebraComplex
-
-
-/-!
-# Palomar challenge statement (Section 3.5)
-
-Self-contained statement surface for the GNS quotient–positive contraction–
-logarithmic generator theorem.  The definitions are copied verbatim from
-`GNSGenerator`; the challenge imports the same Mathlib module subset as the
-development and suppresses the `CommCStarAlgebra` instance on `ℂ` so that
-typeclass instance paths in the 17 compared statements match `Solution`.  The
-17 compared theorems are stated with `sorry`.
--/
-
+/-! ## (module Definitions) -/
 open scoped ComplexOrder Matrix Topology
 open Filter
 
 namespace GNS
 
-@[expose] public section
 
-section
-
-
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
-/-! ## Definitions (copied from `GNSGenerator.Definitions`) -/
-
-structure PSDHermitianForm (V : Type*) [AddCommGroup V] [Module ℂ V] where
+structure PSDHermitianForm (V : Type*) [instACV : AddCommGroup V] [instModV : Module ℂ V] where
   toFun : V →ₛₗ[starRingEnd ℂ] (V →ₗ[ℂ] ℂ)
   herm : ∀ v w, starRingEnd ℂ (toFun w v) = toFun v w
   psd : ∀ v, 0 ≤ (toFun v v).re
 
-instance {V : Type*} [AddCommGroup V] [Module ℂ V] :
+instance {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V] :
     CoeFun (PSDHermitianForm V) (fun _ => V → V → ℂ) :=
   ⟨fun q v w => q.toFun v w⟩
 
 namespace PSDHermitianForm
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+universe u_1
+variable {V : Type u_1} [instACV : AddCommGroup V] [instModV : Module ℂ V]
 
 lemma ext {q₁ q₂ : PSDHermitianForm V}
     (h : ∀ v w, q₁ v w = q₂ v w) : q₁ = q₂ := by
@@ -169,17 +137,27 @@ end lemmas
 
 end PSDHermitianForm
 
-/-! ## Gate 3.5-A: Cauchy–Schwarz, null space, quotient, completion -/
+
+
+end GNS
+
+
+/-! ## (module CauchySchwarz) -/
+namespace GNS
+
+open scoped ComplexOrder Matrix Topology
+open Filter
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-A(1):** Cauchy–Schwarz inequality for a PSD Hermitian sesquilinear form. -/
 theorem gns_cauchy_schwarz (q : PSDHermitianForm V) (v w : V) :
-    ‖q v w‖ ^ 2 ≤ (q v v).re * (q w w).re := by
-  sorry
+    ‖q v w‖ ^ 2 ≤ (q v v).re * (q w w).re := sorry
 
 /-- **Theorem 3.5-A(2):** Null-space equivalence `q(v,v) = 0 ↔ ∀ w, q(v,w) = 0`. -/
 theorem gns_null_iff_orthogonal (q : PSDHermitianForm V) (v : V) :
-    q v v = 0 ↔ ∀ w, q v w = 0 := by
-  sorry
+    q v v = 0 ↔ ∀ w, q v w = 0 := sorry
 
 /-- Also vanishing in the second slot by Hermiticity. -/
 theorem gns_null_right (q : PSDHermitianForm V) {n : V} (hn : q n n = 0) (v : V) :
@@ -188,6 +166,17 @@ theorem gns_null_right (q : PSDHermitianForm V) {n : V} (hn : q n n = 0) (v : V)
   rw [← q.herm v n]
   have h0 : q.toFun n v = 0 := (gns_null_iff_orthogonal q n).mp hn v
   rw [h0, map_zero]
+
+
+
+end GNS
+
+
+/-! ## (module NullSpace) -/
+namespace GNS
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-A(3):** The null space `N_q = {v ∈ V : q(v,v) = 0}` is a `ℂ`-subspace. -/
 def nullSubspace (q : PSDHermitianForm V) : Submodule ℂ V where
@@ -210,6 +199,19 @@ def nullSubspace (q : PSDHermitianForm V) : Submodule ℂ V where
     rw [gns_null_iff_orthogonal] at hv ⊢
     intro w
     rw [q.map_smul_left, hv w, mul_zero]
+
+end GNS
+
+
+
+/-! ## (module Quotient) -/
+namespace GNS
+
+open scoped ComplexOrder Matrix Topology
+open Filter
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- The algebraic GNS quotient `H_0 = V ⧸ N_q`. -/
 abbrev GNSQuotient (q : PSDHermitianForm V) := V ⧸ nullSubspace q
@@ -291,7 +293,18 @@ lemma gnsQuotient_norm_sq_mk (q : PSDHermitianForm V) (v : V) :
 /-- **Theorem 3.5-A(5):** The Hilbert completion `H = UniformSpace.Completion (V ⧸ N_q)`. -/
 abbrev GNSHilbert (q : PSDHermitianForm V) := UniformSpace.Completion (GNSQuotient q)
 
-/-! ## Gate 3.5-B: dominated-form descent -/
+end GNS
+
+
+
+/-! ## (module DominatedForm) -/
+namespace GNS
+
+open scoped ComplexOrder Matrix Topology
+open Filter
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-B(1):** If `0 ≤ b(v,v) ≤ q(v,v)` and `n ∈ N_q`, then `b(n,n) = 0`. -/
 lemma gns_dominated_diag_null (q b : PSDHermitianForm V)
@@ -309,8 +322,7 @@ lemma gns_dominated_diag_null (q b : PSDHermitianForm V)
 theorem gns_dominated_form_vanishes_right (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re)
     (v : V) {n : V} (hn : n ∈ nullSubspace q) :
-    b v n = 0 := by
-  sorry
+    b v n = 0 := sorry
 
 /-- By Hermiticity, `b(n, w) = 0` for all `n ∈ N_q` and `w ∈ V`. -/
 theorem gns_dominated_form_vanishes_left (q b : PSDHermitianForm V)
@@ -385,13 +397,23 @@ theorem gns_dominated_form_dom_quotient (q b : PSDHermitianForm V)
   rw [gnsQuotient_norm_sq_mk]
   exact hdom v
 
-/-! ## Gate 3.5-C: bounded extension and Riesz contraction -/
+end GNS
+
+
+
+/-! ## (module Completion) -/
+namespace GNS
+
+open scoped ComplexOrder Matrix Topology
+open Filter
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- **Theorem 3.5-C(1):** Boundedness of `b̃` on `V ⧸ N_q` (proved *before* Riesz). -/
 theorem gns_dominated_form_bounded (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x y : GNSQuotient q) :
-    ‖descendedForm q b hdom x y‖ ≤ ‖x‖ * ‖y‖ := by
-  sorry
+    ‖descendedForm q b hdom x y‖ ≤ ‖x‖ * ‖y‖ := sorry
 
 /-- For each `x ∈ V ⧸ N_q`, `y ↦ b̃(x, y)` as a bounded linear functional of norm `≤ ‖x‖`. -/
 noncomputable def descendedFunctional (q b : PSDHermitianForm V)
@@ -406,6 +428,36 @@ lemma norm_descendedFunctional_le (q b : PSDHermitianForm V)
   LinearMap.mkContinuous_norm_le ((descendedForm q b hdom).toFun x) (norm_nonneg x)
     (fun y => gns_dominated_form_bounded q b hdom x y)
 
+lemma continuous_completion_extension_add {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) :
+    Continuous (fun p : UniformSpace.Completion X × UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g (p.1 + p.2)) :=
+  UniformSpace.Completion.continuous_extension.comp continuous_add
+
+lemma continuous_completion_extension_fst {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) :
+    Continuous (fun p : UniformSpace.Completion X × UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g p.1) :=
+  UniformSpace.Completion.continuous_extension.comp continuous_fst
+
+lemma continuous_completion_extension_snd {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) :
+    Continuous (fun p : UniformSpace.Completion X × UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g p.2) :=
+  UniformSpace.Completion.continuous_extension.comp continuous_snd
+
+lemma continuous_completion_extension_smul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) (c : ℂ) :
+    Continuous (fun x : UniformSpace.Completion X =>
+      UniformSpace.Completion.extension g (c • x)) :=
+  UniformSpace.Completion.continuous_extension.comp (continuous_const_smul c)
+
+lemma continuous_completion_extension_csmul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (g : X →L[ℂ] ℂ) (c : ℂ) :
+    Continuous (fun x : UniformSpace.Completion X =>
+      c • UniformSpace.Completion.extension g x) :=
+  (continuous_const_smul c).comp UniformSpace.Completion.continuous_extension
+
 noncomputable def extendedFunctionalQuot_lm (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x : GNSQuotient q) :
     GNSHilbert q →ₗ[ℂ] ℂ :=
@@ -413,10 +465,8 @@ noncomputable def extendedFunctionalQuot_lm (q b : PSDHermitianForm V)
   { toFun := UniformSpace.Completion.extension f
     map_add' := fun y₁ y₂ => by
       refine UniformSpace.Completion.induction_on₂ y₁ y₂
-        (isClosed_eq
-          (UniformSpace.Completion.continuous_extension.comp continuous_add)
-          ((UniformSpace.Completion.continuous_extension.comp continuous_fst).add
-           (UniformSpace.Completion.continuous_extension.comp continuous_snd)))
+        (isClosed_eq (continuous_completion_extension_add f)
+          ((continuous_completion_extension_fst f).add (continuous_completion_extension_snd f)))
         fun a c => ?_
       rw [← UniformSpace.Completion.coe_add,
         UniformSpace.Completion.extension_coe f.uniformContinuous,
@@ -425,9 +475,8 @@ noncomputable def extendedFunctionalQuot_lm (q b : PSDHermitianForm V)
       exact map_add f a c
     map_smul' := fun c y => by
       refine UniformSpace.Completion.induction_on y
-        (isClosed_eq
-          (UniformSpace.Completion.continuous_extension.comp (continuous_const_smul c))
-          ((continuous_const_smul c).comp UniformSpace.Completion.continuous_extension))
+        (isClosed_eq (continuous_completion_extension_smul f c)
+          (continuous_completion_extension_csmul f c))
         fun a => ?_
       rw [← UniformSpace.Completion.coe_smul,
         UniformSpace.Completion.extension_coe f.uniformContinuous,
@@ -575,8 +624,59 @@ lemma norm_extendedDualMap_le (q b : PSDHermitianForm V)
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg x)
     (fun y => extendedForm_bounded q b hdom x y)
 
+end GNS
+
+
+
+/-! ## (module RieszOperator) -/
+namespace GNS
+
+open scoped ComplexOrder Matrix Topology
+open Filter
+
+universe u_1
+
+variable {V : Type u_1} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
+
+lemma extendedForm_continuous (q b : PSDHermitianForm V)
+    (hdom : ∀ v, (b v v).re ≤ (q v v).re) :
+    Continuous (fun p : GNSHilbert q × GNSHilbert q => extendedForm q b hdom p.1 p.2) := by
+  exact isBoundedBilinearMap_apply.continuous.comp
+    ((extendedDualMap q b hdom).continuous.prodMap continuous_id)
+
+theorem extendedForm_herm (q b : PSDHermitianForm V)
+    (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x y : GNSHilbert q) :
+    starRingEnd ℂ (extendedForm q b hdom y x) = extendedForm q b hdom x y := by
+  refine UniformSpace.Completion.induction_on₂ x y
+    (isClosed_eq
+      (Complex.continuous_conj.comp
+        ((extendedForm_continuous q b hdom).comp continuous_swap))
+      (extendedForm_continuous q b hdom))
+    fun a c => ?_
+  simp only [extendedForm_coe]
+  exact (descendedForm q b hdom).herm a c
+
+theorem extendedForm_dom (q b : PSDHermitianForm V)
+    (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x : GNSHilbert q) :
+    0 ≤ (extendedForm q b hdom x x).re ∧ (extendedForm q b hdom x x).re ≤ ‖x‖ ^ 2 := by
+  have hcont : Continuous (fun z : GNSHilbert q => (extendedForm q b hdom z z).re) :=
+    Complex.continuous_re.comp
+      ((extendedForm_continuous q b hdom).comp (continuous_id.prodMk continuous_id))
+  constructor
+  · refine UniformSpace.Completion.induction_on x
+      (isClosed_le continuous_const hcont) fun a => ?_
+    simp only [extendedForm_coe]
+    exact (gns_dominated_form_dom_quotient q b hdom a).1
+  · refine UniformSpace.Completion.induction_on x
+      (isClosed_le hcont (continuous_norm.pow 2)) fun a => ?_
+    simp only [extendedForm_coe, UniformSpace.Completion.norm_coe]
+    exact (gns_dominated_form_dom_quotient q b hdom a).2
+
 /-- **Theorem 3.5-C(3):** The bounded linear Riesz operator `A : H →L[ℂ] H`
-    defined by `⟪A x, y⟫_ℂ = b̂(x, y)`. -/
+    defined by `⟪A x, y⟫_ℂ = b̂(x, y)`.
+    Composing the conjugate-linear Riesz inverse `toDual.symm` with the
+    conjugate-linear map `extendedDualMap` yields a genuinely `ℂ`-linear map. -/
 noncomputable def rieszContraction (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) :
     GNSHilbert q →L[ℂ] GNSHilbert q where
@@ -591,67 +691,70 @@ noncomputable def rieszContraction (q b : PSDHermitianForm V)
     (InnerProductSpace.toDual ℂ (GNSHilbert q)).symm.continuous.comp
       (extendedDualMap q b hdom).continuous
 
-
-
-public section
-
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
 /-- Defining Riesz identity: `⟪A x, y⟫_ℂ = b̂(x, y)`. -/
 theorem rieszContraction_inner (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x y : GNSHilbert q) :
-    inner ℂ (rieszContraction q b hdom x) y = extendedForm q b hdom x y := by
-  sorry
+    inner ℂ (rieszContraction q b hdom x) y = extendedForm q b hdom x y := sorry
 
 /-- Self-adjointness: `A = A*`. -/
 theorem rieszContraction_isSelfAdjoint (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) :
-    IsSelfAdjoint (rieszContraction q b hdom) := by
-  sorry
+    IsSelfAdjoint (rieszContraction q b hdom) := sorry
 
 /-- Contraction bound: `‖A‖ ≤ 1`. -/
 theorem rieszContraction_norm_le_one (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) :
-    ‖rieszContraction q b hdom‖ ≤ 1 := by
-  sorry
+    ‖rieszContraction q b hdom‖ ≤ 1 := sorry
 
 /-- Order bounds: `0 ≤ re ⟪x, A x⟫_ℂ ≤ ‖x‖²` (i.e., `0 ≤ A ≤ I`). -/
 theorem rieszContraction_bounds (q b : PSDHermitianForm V)
     (hdom : ∀ v, (b v v).re ≤ (q v v).re) (x : GNSHilbert q) :
     0 ≤ (inner ℂ x (rieszContraction q b hdom x)).re ∧
-    (inner ℂ x (rieszContraction q b hdom x)).re ≤ ‖x‖ ^ 2 := by
-  sorry
+    (inner ℂ x (rieszContraction q b hdom x)).re ≤ ‖x‖ ^ 2 := sorry
 
-/-! ## Gate 3.5-D2: infinite-dimensional logarithmic generator specification -/
+end GNS
 
-/-- Specification of the full infinite-dimensional Gate 3.5-D theorem. -/
-def InfDimLogGeneratorStatement : Prop :=
-  ∀ (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (A : H →L[ℂ] H),
-    IsSelfAdjoint A →
-    (∀ x : H, 0 ≤ (inner ℂ x (A x)).re ∧ (inner ℂ x (A x)).re ≤ ‖x‖ ^ 2) →
-    LinearMap.ker A.toLinearMap = ⊥ →
-    ∃ (S : ℝ → (H →L[ℂ] H)) (D : Submodule ℂ H) (Hgen : D →ₗ[ℂ] H),
-      Dense (D : Set H) ∧
-      (∀ x : D, 0 ≤ (inner ℂ (x : H) (Hgen x)).re) ∧
-      (∀ x y : D, inner ℂ (Hgen x) (y : H) = inner ℂ (x : H) (Hgen y)) ∧
-      S 0 = ContinuousLinearMap.id ℂ H ∧
-      (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → S (s + t) = (S s).comp (S t)) ∧
-      (∀ t : ℝ, 0 ≤ t → IsSelfAdjoint (S t) ∧ ‖S t‖ ≤ 1) ∧
-      S 1 = A ∧
-      (∀ x : H, Tendsto (fun t : ℝ => ‖S t x - x‖) (𝓝[≥] 0) (𝓝 0)) ∧
-      (∀ x : D, Tendsto (fun t : ℝ => ‖(t : ℂ)⁻¹ • ((x : H) - S t (x : H)) - Hgen x‖) (𝓝[>] 0) (𝓝 0))
 
-/-- Gate 3.5-D2: existence of the logarithmic generator semigroup on an
-infinite-dimensional Hilbert space (statement only; `Prop` specification). -/
-theorem inf_dim_log_generator : InfDimLogGeneratorStatement := by
-  sorry
+/-! ## (module FiniteDimensionalGenerator) -/
+namespace GNS
 
-/-! ## Gate 3.5-D1: finite-dimensional logarithmic generator and semigroup -/
+open scoped ComplexOrder Matrix Topology
+open Filter
+
+/-! ## Gate 3.5-D1: Finite-Dimensional Logarithmic Generator
+    **Milestone label:** `FINITE_DIMENSIONAL_PROVEN` (NOT infinite-dim `3.5-D`!) -/
 
 namespace FiniteDim
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+
+universe u_1
+variable {n : Type u_1} [instFinn : Fintype n] [instDEqn : DecidableEq n]
+
+/-- Local replacement for the removed `continuous_finset_sum` Mathlib lemma. -/
+lemma cont_sum {ι α : Type*} [TopologicalSpace α] [DecidableEq ι]
+    (s : Finset ι) (f : ι → α → ℂ) (hf : ∀ i ∈ s, Continuous (f i)) :
+    Continuous (fun t => s.sum (fun i => f i t)) := by
+  induction s using Finset.induction_on with
+  | empty =>
+    simpa using (continuous_const : Continuous (fun _ : α => (0 : ℂ)))
+  | @insert a s ha ih =>
+    have hsum : (fun t => (insert a s).sum (fun i => f i t)) =
+        (fun t => f a t + s.sum (fun i => f i t)) := by
+      funext t
+      exact Finset.sum_insert ha
+    rw [hsum]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
+omit [Fintype n] in
+lemma conjTranspose_diagonal_ofReal (d : n → ℝ) :
+    (Matrix.diagonal (fun i => (d i : ℂ)))ᴴ = Matrix.diagonal (fun i => (d i : ℂ)) := by
+  ext i j
+  by_cases h : i = j
+  · subst h
+    simp [Matrix.conjTranspose_apply]
+  · simp [Matrix.conjTranspose_apply, Matrix.diagonal_apply_ne _ h,
+      Matrix.diagonal_apply_ne _ (Ne.symm h)]
 
 /-- Finite-dimensional generator `H = -log(A)` built from the spectral theorem. -/
 noncomputable def logGenerator (A : Matrix n n ℂ) (hA : A.IsHermitian) : Matrix n n ℂ :=
@@ -671,37 +774,31 @@ noncomputable def spectralPow (A : Matrix n n ℂ) (hA : A.IsHermitian) (t : ℝ
 
 /-- `H = -log(A)` is Hermitian. -/
 theorem logGenerator_isHermitian (A : Matrix n n ℂ) (hA : A.IsHermitian) :
-    (logGenerator A hA).IsHermitian := by
-  sorry
+    (logGenerator A hA).IsHermitian := sorry
 
 /-- Nonnegativity of every eigenvalue of `H = -log(A)` when `0 < λ_i ≤ 1`. -/
 theorem logGenerator_eigenvalues_nonneg
     (A : Matrix n n ℂ) (hA : A.IsHermitian)
     (hpos : ∀ i, 0 < hA.eigenvalues i) (hle1 : ∀ i, hA.eigenvalues i ≤ 1) :
-    ∀ i, 0 ≤ -Real.log (hA.eigenvalues i) := by
-  sorry
+    ∀ i, 0 ≤ -Real.log (hA.eigenvalues i) := sorry
 
 /-- Exact identity `e^{-tH} = A^t` for all `t : ℝ` when `A` has strictly positive spectrum. -/
 theorem expSemigroup_eq_spectralPow
     (A : Matrix n n ℂ) (hA : A.IsHermitian)
     (hpos : ∀ i, 0 < hA.eigenvalues i) (t : ℝ) :
-    expSemigroup A hA t = spectralPow A hA t := by
-  sorry
+    expSemigroup A hA t = spectralPow A hA t := sorry
 
 /-- Identity at `t = 0`: `S(0) = I`. -/
 theorem expSemigroup_zero (A : Matrix n n ℂ) (hA : A.IsHermitian) :
-    expSemigroup A hA 0 = 1 := by
-  sorry
+    expSemigroup A hA 0 = 1 := sorry
 
 /-- Semigroup law: `S(s + t) = S(s) * S(t)`. -/
 theorem expSemigroup_add (A : Matrix n n ℂ) (hA : A.IsHermitian) (s t : ℝ) :
-    expSemigroup A hA (s + t) = expSemigroup A hA s * expSemigroup A hA t := by
-  sorry
+    expSemigroup A hA (s + t) = expSemigroup A hA s * expSemigroup A hA t := sorry
 
 /-- Self-adjointness of `S(t)` for every `t : ℝ`. -/
 theorem expSemigroup_isHermitian (A : Matrix n n ℂ) (hA : A.IsHermitian) (t : ℝ) :
-    (expSemigroup A hA t).IsHermitian := by
-  sorry
+    (expSemigroup A hA t).IsHermitian := sorry
 
 /-- Eigenvalue contraction bound: `0 < exp(-t * (-log λ_i)) ≤ 1` for `t ≥ 0` and `0 < λ_i ≤ 1`. -/
 theorem expSemigroup_contraction_eigenvalues
@@ -709,15 +806,50 @@ theorem expSemigroup_contraction_eigenvalues
     (hpos : ∀ i, 0 < hA.eigenvalues i) (hle1 : ∀ i, hA.eigenvalues i ≤ 1)
     {t : ℝ} (ht : 0 ≤ t) (i : n) :
     0 < Real.exp (-t * (-Real.log (hA.eigenvalues i))) ∧
-    Real.exp (-t * (-Real.log (hA.eigenvalues i))) ≤ 1 := by
-  sorry
+    Real.exp (-t * (-Real.log (hA.eigenvalues i))) ≤ 1 := sorry
 
 /-- Strong continuity at `t = 0`: `‖S(t) *ᵥ x - x‖ → 0` as `t → 0+`. -/
 theorem expSemigroup_strongly_continuous_zero
     (A : Matrix n n ℂ) (hA : A.IsHermitian) (x : n → ℂ) :
-    Tendsto (fun t : ℝ => ‖expSemigroup A hA t *ᵥ x - x‖) (𝓝[≥] 0) (𝓝 0) := by
-  sorry
+    Tendsto (fun t : ℝ => ‖expSemigroup A hA t *ᵥ x - x‖) (𝓝[≥] 0) (𝓝 0) := sorry
 
 end FiniteDim
 
-end
+end GNS
+
+
+
+/-! ## (module InfiniteDimensionalGenerator) -/
+namespace GNS
+
+open scoped ComplexOrder Topology
+open Filter
+
+universe u_1
+
+/-- Specification of the full infinite-dimensional Gate 3.5-D theorem.
+    Notice the explicit extra hypothesis `LinearMap.ker A.toLinearMap = ⊥`
+    on the **completed** Hilbert space `H` (not merely strict positivity on `V ⧸ N_q`). -/
+def InfDimLogGeneratorStatement : Prop :=
+  ∀ (H : Type u_1) [instNACGH : NormedAddCommGroup H] [instIPSH : InnerProductSpace ℂ H] [instCSH : CompleteSpace H]
+    (A : H →L[ℂ] H),
+    IsSelfAdjoint A →
+    (∀ x : H, 0 ≤ (inner ℂ x (A x)).re ∧ (inner ℂ x (A x)).re ≤ ‖x‖ ^ 2) →
+    LinearMap.ker A.toLinearMap = ⊥ →
+    ∃ (S : ℝ → (H →L[ℂ] H)) (D : Submodule ℂ H) (Hgen : D →ₗ[ℂ] H),
+      Dense (D : Set H) ∧
+      (∀ x : D, 0 ≤ (inner ℂ (x : H) (Hgen x)).re) ∧
+      (∀ x y : D, inner ℂ (Hgen x) (y : H) = inner ℂ (x : H) (Hgen y)) ∧
+      S 0 = ContinuousLinearMap.id ℂ H ∧
+      (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → S (s + t) = (S s).comp (S t)) ∧
+      (∀ t : ℝ, 0 ≤ t → IsSelfAdjoint (S t) ∧ ‖S t‖ ≤ 1) ∧
+      S 1 = A ∧
+      (∀ x : H, Tendsto (fun t : ℝ => ‖S t x - x‖) (𝓝[≥] 0) (𝓝 0)) ∧
+      (∀ x : D, Tendsto (fun t : ℝ => ‖(t : ℂ)⁻¹ • ((x : H) - S t (x : H)) - Hgen x‖) (𝓝[>] 0) (𝓝 0))
+
+/-! ## 12. Gate 3.5-D2 assembly -/
+
+theorem inf_dim_log_generator :
+    InfDimLogGeneratorStatement := sorry
+
+end GNS

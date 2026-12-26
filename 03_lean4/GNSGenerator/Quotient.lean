@@ -1,4 +1,3 @@
--- GNSGenerator/Quotient.lean
 module
 
 public import GNSGenerator.NullSpace
@@ -15,9 +14,10 @@ namespace GNS
 open scoped ComplexOrder Matrix Topology
 open Filter
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-
 @[expose] public section
+
+variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
+
 
 /-- The algebraic GNS quotient `H_0 = V ⧸ N_q`. -/
 abbrev GNSQuotient (q : PSDHermitianForm V) := V ⧸ nullSubspace q
