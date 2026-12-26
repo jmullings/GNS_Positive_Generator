@@ -1,11 +1,13 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Completion
-import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Topology.Algebra.UniformField
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Completion
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.UniformField
 
 /-! ## (module Definitions) -/
 open scoped ComplexOrder Matrix Topology
@@ -13,6 +15,7 @@ open Filter
 
 namespace GNS
 
+@[expose] public section
 
 structure PSDHermitianForm (V : Type*) [instACV : AddCommGroup V] [instModV : Module ℂ V] where
   toFun : V →ₛₗ[starRingEnd ℂ] (V →ₗ[ℂ] ℂ)
@@ -137,7 +140,7 @@ end lemmas
 
 end PSDHermitianForm
 
-
+end
 
 end GNS
 
@@ -147,6 +150,8 @@ namespace GNS
 
 open scoped ComplexOrder Matrix Topology
 open Filter
+
+@[expose] public section
 
 variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
 
@@ -167,13 +172,15 @@ theorem gns_null_right (q : PSDHermitianForm V) {n : V} (hn : q n n = 0) (v : V)
   have h0 : q.toFun n v = 0 := (gns_null_iff_orthogonal q n).mp hn v
   rw [h0, map_zero]
 
-
+end
 
 end GNS
 
 
 /-! ## (module NullSpace) -/
 namespace GNS
+
+@[expose] public section
 
 variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
 
@@ -200,6 +207,8 @@ def nullSubspace (q : PSDHermitianForm V) : Submodule ℂ V where
     intro w
     rw [q.map_smul_left, hv w, mul_zero]
 
+end
+
 end GNS
 
 
@@ -209,6 +218,8 @@ namespace GNS
 
 open scoped ComplexOrder Matrix Topology
 open Filter
+
+@[expose] public section
 
 variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
 
@@ -293,6 +304,8 @@ lemma gnsQuotient_norm_sq_mk (q : PSDHermitianForm V) (v : V) :
 /-- **Theorem 3.5-A(5):** The Hilbert completion `H = UniformSpace.Completion (V ⧸ N_q)`. -/
 abbrev GNSHilbert (q : PSDHermitianForm V) := UniformSpace.Completion (GNSQuotient q)
 
+end
+
 end GNS
 
 
@@ -302,6 +315,8 @@ namespace GNS
 
 open scoped ComplexOrder Matrix Topology
 open Filter
+
+@[expose] public section
 
 variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
 
@@ -397,6 +412,8 @@ theorem gns_dominated_form_dom_quotient (q b : PSDHermitianForm V)
   rw [gnsQuotient_norm_sq_mk]
   exact hdom v
 
+end
+
 end GNS
 
 
@@ -406,6 +423,8 @@ namespace GNS
 
 open scoped ComplexOrder Matrix Topology
 open Filter
+
+@[expose] public section
 
 variable {V : Type*} [instACV : AddCommGroup V] [instModV : Module ℂ V]
 
@@ -624,6 +643,8 @@ lemma norm_extendedDualMap_le (q b : PSDHermitianForm V)
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg x)
     (fun y => extendedForm_bounded q b hdom x y)
 
+end
+
 end GNS
 
 
@@ -633,6 +654,8 @@ namespace GNS
 
 open scoped ComplexOrder Matrix Topology
 open Filter
+
+@[expose] public section
 
 universe u_1
 
@@ -712,6 +735,8 @@ theorem rieszContraction_bounds (q b : PSDHermitianForm V)
     0 ≤ (inner ℂ x (rieszContraction q b hdom x)).re ∧
     (inner ℂ x (rieszContraction q b hdom x)).re ≤ ‖x‖ ^ 2 := sorry
 
+end
+
 end GNS
 
 
@@ -720,6 +745,8 @@ namespace GNS
 
 open scoped ComplexOrder Matrix Topology
 open Filter
+
+@[expose] public section
 
 /-! ## Gate 3.5-D1: Finite-Dimensional Logarithmic Generator
     **Milestone label:** `FINITE_DIMENSIONAL_PROVEN` (NOT infinite-dim `3.5-D`!) -/
@@ -815,6 +842,8 @@ theorem expSemigroup_strongly_continuous_zero
 
 end FiniteDim
 
+end
+
 end GNS
 
 
@@ -825,8 +854,11 @@ namespace GNS
 open scoped ComplexOrder Topology
 open Filter
 
+@[expose] public section
+
 universe u_1
 
+set_option linter.unusedVariables false in
 /-- Specification of the full infinite-dimensional Gate 3.5-D theorem.
     Notice the explicit extra hypothesis `LinearMap.ker A.toLinearMap = ⊥`
     on the **completed** Hilbert space `H` (not merely strict positivity on `V ⧸ N_q`). -/
@@ -851,5 +883,7 @@ def InfDimLogGeneratorStatement : Prop :=
 
 theorem inf_dim_log_generator :
     InfDimLogGeneratorStatement := sorry
+
+end
 
 end GNS

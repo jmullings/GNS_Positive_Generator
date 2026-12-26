@@ -1,4 +1,6 @@
-import Solution
+module
+
+public import Solution
 
 /-!
 # Axiom audit for `GNSGenerator`
