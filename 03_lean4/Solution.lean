@@ -1,14 +1,6 @@
 module
 
-public import GNSGenerator.Definitions
-public import GNSGenerator.CauchySchwarz
-public import GNSGenerator.NullSpace
-public import GNSGenerator.Quotient
-public import GNSGenerator.DominatedForm
-public import GNSGenerator.Completion
-public import GNSGenerator.RieszOperator
-public import GNSGenerator.FiniteDimensionalGenerator
-public import GNSGenerator.InfiniteDimensionalGenerator
+public import GNSGenerator.Core
 public import GNSGenerator.InfDimLogGeneratorDraft
 
 /-!

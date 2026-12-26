@@ -1,6 +1,6 @@
 module
 
-public import GNSGenerator.InfiniteDimensionalGenerator
+public import GNSGenerator.Core
 public import GNSGenerator.LogGeneratorEstimates
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
