@@ -882,7 +882,7 @@ def InfDimLogGeneratorStatement : Prop :=
 /-! ## 12. Gate 3.5-D2 assembly -/
 
 theorem inf_dim_log_generator :
-    InfDimLogGeneratorStatement := sorry
+    InfDimLogGeneratorStatement.{u_1} := sorry
 
 end
 
